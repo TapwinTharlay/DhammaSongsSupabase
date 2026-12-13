@@ -1,0 +1,1864 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ဓမ္မတေးသီချင်းများ</title>
+    <style>
+        :root {
+            --primary-gold: #b58938;
+            --gold-light: #f4ebd9;
+            --bg-cream: #faf7f2;
+            --card-white: #ffffff;
+            --brown-dark: #4a3b2c;
+            --brown-soft: #8c7864;
+            --border-soft: #e8dfd1;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pyidaungsu', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg-cream); color: var(--brown-dark); display: flex; flex-direction: column; min-height: 100vh; padding-bottom: 175px; }
+        header { background: linear-gradient(135deg, #c59b48, #9e7326); color: #ffffff; text-align: center; padding: 20px 15px; box-shadow: 0 3px 10px rgba(74, 59, 44, 0.12); position: sticky; top: 0; z-index: 10; }
+        header h1 { font-size: 1.25rem; font-weight: bold; }
+        header p { font-size: 0.8rem; opacity: 0.9; margin-top: 4px; }
+        .container { padding: 16px; max-width: 600px; margin: 0 auto; width: 100%; }
+        
+        /* Search Box */
+        .search-box { width: 100%; padding: 11px 16px; margin-bottom: 12px; border: 1px solid var(--border-soft); border-radius: 25px; background-color: var(--card-white); color: var(--brown-dark); font-size: 0.95rem; outline: none; box-shadow: 0 2px 6px rgba(74, 59, 44, 0.04); }
+        .search-box:focus { border-color: var(--primary-gold); }
+
+        /* Category Tabs */
+        .category-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 12px; scrollbar-width: none; }
+        .category-tabs::-webkit-scrollbar { display: none; }
+        .cat-btn { background-color: var(--card-white); border: 1px solid var(--border-soft); color: var(--brown-dark); padding: 7px 15px; border-radius: 20px; font-size: 0.85rem; white-space: nowrap; cursor: pointer; transition: 0.2s; }
+        .cat-btn.active { background-color: var(--primary-gold); color: #ffffff; border-color: var(--primary-gold); font-weight: bold; }
+
+        /* Song List */
+        .song-list { list-style: none; }
+        .song-item { background: var(--card-white); padding: 12px 14px; margin-bottom: 10px; border-radius: 14px; border: 1px solid var(--border-soft); display: flex; align-items: center; justify-content: space-between; gap: 10px; transition: all 0.2s ease; }
+        .song-item.active { background-color: var(--gold-light); border-color: var(--primary-gold); }
+        .song-clickable { display: flex; align-items: center; gap: 12px; flex: 1; cursor: pointer; overflow: hidden; }
+        .song-icon { width: 42px; height: 42px; border-radius: 50%; background-color: var(--bg-cream); border: 1px solid var(--border-soft); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+        .song-item.active .song-icon { background-color: var(--primary-gold); color: #ffffff; border-color: var(--primary-gold); }
+        .song-info { overflow: hidden; }
+        .song-info h4 { font-size: 0.98rem; color: var(--brown-dark); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .song-info p { font-size: 0.8rem; color: var(--brown-soft); }
+
+        /* Download Button */
+        .download-btn { width: 38px; height: 38px; border-radius: 50%; background-color: var(--bg-cream); border: 1px solid var(--border-soft); color: var(--primary-gold); font-size: 1rem; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: 0.2s; }
+        .download-btn:active { background-color: var(--primary-gold); color: #ffffff; }
+
+        /* Lyrics Box */
+        .lyrics-box { background: var(--card-white); padding: 22px 18px; border-radius: 16px; margin-top: 16px; border: 1px solid var(--border-soft); box-shadow: 0 4px 12px rgba(74, 59, 44, 0.05); text-align: center; line-height: 2; white-space: pre-line; display: none; }
+        .lyrics-box.show { display: block; }
+        .lyrics-title { color: var(--primary-gold); font-size: 1.05rem; font-weight: bold; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px dashed var(--border-soft); }
+
+        /* Bottom Player Bar */
+        .player-bar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card-white); padding: 14px 18px 18px; border-top: 1px solid var(--border-soft); border-radius: 22px 22px 0 0; box-shadow: 0 -4px 16px rgba(74, 59, 44, 0.08); display: flex; flex-direction: column; align-items: center; z-index: 20; }
+        .now-playing { font-size: 0.95rem; font-weight: bold; color: var(--brown-dark); }
+        .now-artist { font-size: 0.78rem; color: var(--brown-soft); margin-bottom: 8px; }
+        .progress-container { width: 100%; max-width: 520px; display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+        input[type="range"] { flex: 1; accent-color: var(--primary-gold); height: 5px; cursor: pointer; }
+        .time { font-size: 0.75rem; color: var(--brown-soft); min-width: 34px; }
+        .controls { display: flex; gap: 16px; align-items: center; justify-content: center; width: 100%; }
+        .ctrl-btn { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--brown-dark); padding: 6px 10px; }
+        .play-btn { background: linear-gradient(135deg, #c59b48, #9e7326); color: #ffffff; width: 48px; height: 48px; border-radius: 50%; border: none; display: flex; justify-content: center; align-items: center; font-size: 1.2rem; cursor: pointer; box-shadow: 0 3px 8px rgba(181, 137, 56, 0.35); }
+        .pill-btn { font-size: 0.8rem; background-color: var(--bg-cream); border: 1px solid var(--border-soft); color: var(--brown-dark); border-radius: 20px; padding: 6px 12px; cursor: pointer; }
+        .pill-btn.active { background-color: var(--gold-light); border-color: var(--primary-gold); color: var(--primary-gold); font-weight: bold; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🪷 ဓမ္မတေးသီချင်းများ</h1>
+        <p>စိတ်အေးချမ်းသာစွာ နာယူမှတ်သားနိုင်ပါသည်</p>
+    </header>
+
+    <div class="container">
+        <input type="text" class="search-box" id="searchInput" placeholder="🔍 သီချင်းခေါင်းစဉ် ရှာဖွေရန်..." onkeyup="applyFilters()">
+
+        <!-- အမျိုးအစားခွဲခြားရန် ခလုတ်များ -->
+                <!-- အမျိုးအစား ရွေးချယ်ရန် Dropdown Menu -->
+        <select id="categorySelect" onchange="selectCategoryDropdown()" style="width: 100%; padding: 12px 16px; margin-bottom: 14px; border: 1px solid #e8dfd1; border-radius: 14px; background-color: #ffffff; color: #4a3b2c; font-size: 0.95rem; outline: none;">
+            <option value="အားလုံး">📂 အမျိုးအစား အားလုံး (All)</option>
+            <option value="ဗုဒ္ဓမေတ္တာပန်း">ဗုဒ္ဓမေတ္တာပန်း</option>
+            <option value="ကြည်နူးဖွယ် နံနက်ခင်းအဖွင့်">ကြည်နူးဖွယ် နံနက်ခင်းအဖွင့်</option>
+            <option value="ငါးမျိုး သမ္ဗုဒ္ဓေ">ငါးမျိုး သမ္ဗုဒ္ဓေ</option>
+            <option value="အနန္တဝေနေယျမေတ္တာပို့">အနန္တဝေနေယျမေတ္တာပို့</option>
+            <option value="ရွှေလာဘ်တံခါးကြီးဖွင့်ပါဦး">ရွှေလာဘ်တံခါးကြီးဖွင့်ပါဦး</option>
+            <option value="ဗုဒ္ဓတေးများ - ဟေမာနေဝင်း">ဗုဒ္ဓတေးများ - ဟေမာနေဝင်း</option>
+            <option value="ဗောဓိရွှေကျောင်း - ဒေါ်မာမာအေး">ဗောဓိရွှေကျောင်း - ဒေါ်မာမာအေး</option>
+            <option value="မြတ်ဗုဒ္ဓ အခါတော်နေ့များ ဓမ္မဂီတ - ဒေါ်ရီရီသန့် ၊ ဒေါ်ဝင်းဝင်းအောင်">မြတ်ဗုဒ္ဓ အခါတော်နေ့များ ဓမ္မဂီတ - ဒေါ်ရီရီသန့် ၊ ဒေါ်ဝင်းဝင်းအောင်</option>
+            <option value="အလှူတော်မင်္ဂလာ">အလှူတော်မင်္ဂလာ</option>
+            <option value="တေဘုမ္မာရှင်တမ်း">တေဘုမ္မာရှင်တမ်း</option>
+            <option value="မြတ်စွာဗုဒ္ဓ သတ္တဌာန">မြတ်စွာဗုဒ္ဓ သတ္တဌာန</option>
+            <option value="ဓမ္မပူဇာတေးအလင်္ကာ အပိုင်း(၁) (ယဉ်ကျေးမှုဝန်ကြီးဌာန)">ဓမ္မပူဇာတေးအလင်္ကာ အပိုင်း(၁) (ယဉ်ကျေးမှုဝန်ကြီးဌာန)</option>
+            <option value="မဟာဗုဒ္ဓဝင်">မဟာဗုဒ္ဓဝင်</option>
+            <option value="အောင်ကျက်သရေဆောင် မင်္ဂလာတေးများ - စိုးစန္ဒာထွန်း">အောင်ကျက်သရေဆောင် မင်္ဂလာတေးများ - စိုးစန္ဒာထွန်း</option>
+            <option value="ဓမ္မစကြာပူဇာတေး - ဒေါ်မာမာအေး">ဓမ္မစကြာပူဇာတေး - ဒေါ်မာမာအေး</option>
+            <option value="နှစ်ကျိပ်ရှစ်ဆူ - ဒေါ်မာမာအေး">နှစ်ကျိပ်ရှစ်ဆူ - ဒေါ်မာမာအေး</option>
+            <option value="ဖူးမျှော်ကန်တော့ပါ၏ ဘုရား - ငြိမ်းငြိမ်းအိ၊ရာဇာဝင်းတင့်၊မေဆွိ၊သုမောင်">ဖူးမျှော်ကန်တော့ပါ၏ ဘုရား - ငြိမ်းငြိမ်းအိ၊ရာဇာဝင်းတင့်၊မေဆွိ၊သုမောင်</option>
+            <option value="မင်္ဂလာဗြော - ဒေါ်မာမာအေး၊စန္ဒရား ထိပ်တင်ဝင်း ၊ရွာစားကျော် စိန်စတင်း">မင်္ဂလာဗြော - ဒေါ်မာမာအေး၊စန္ဒရား ထိပ်တင်ဝင်း ၊ရွာစားကျော် စိန်စတင်း</option>
+            <option value="ဂုဏ်တော်တစ်ထောင် - ဒေါ်တင်တင်မြ">ဂုဏ်တော်တစ်ထောင် - ဒေါ်တင်တင်မြ</option>
+            <option value="မင်္ဂလာရှိသောတေးများ - ရာဇာဝင်းတင့်၊နီနီဝင်းရွှေ">မင်္ဂလာရှိသောတေးများ - ရာဇာဝင်းတင့်၊နီနီဝင်းရွှေ</option>
+            <option value="မဟာမုနိ တုမရှိ - ရာဇာဝင်းတင့်၊ရန်အောင်၊ရဲကိုကို၊ရေနံ့သာမောင်ကျော်ကိုကိုမြတ်၊ တင်တင်မြ၊မိမိဝင်းမေ၊သီတာခိုင်၊နှင်းတင်ဇာမော်">မဟာမုနိ တုမရှိ - ရာဇာဝင်းတင့်၊ရန်အောင်၊ရဲကိုကို၊ရေနံ့သာမောင်ကျော်ကိုကိုမြတ်၊ တင်တင်မြ၊မိမိဝင်းမေ၊သီတာခိုင်၊နှင်းတင်ဇာမော်</option>
+            <option value="ကထိန်ပွဲတော်လက်ရွေးစင်တေးသီချင်းများ">ကထိန်ပွဲတော်လက်ရွေးစင်တေးသီချင်းများ</option>
+            <option value="နေ့စဉ်ချမ်းသာ တေးပတ္ထနာ">နေ့စဉ်ချမ်းသာ တေးပတ္ထနာ</option>
+            <option value="မဟာရန်ကုန် တန်ခိုးကြီးဘုရားစေတီပုထိုးများ">မဟာရန်ကုန် တန်ခိုးကြီးဘုရားစေတီပုထိုးများ</option>
+        </select>
+
+
+        <ul class="song-list" id="songList"></ul>
+
+        <div class="lyrics-box" id="lyricsBox">
+            <div class="lyrics-title">သီချင်းစာသား</div>
+            <p id="lyricsText">သီချင်းတစ်ပုဒ်ကို ရွေးချယ်ပါ...</p>
+        </div>
+    </div>
+
+    <div class="player-bar">
+        <div class="now-playing" id="nowPlaying">သီချင်းရွေးချယ်ပါ</div>
+        <div class="now-artist" id="nowArtist">ဓမ္မတေးသံစဉ်</div>
+        <div class="progress-container">
+            <span class="time" id="currentTime">0:00</span>
+            <input type="range" id="progressBar" value="0" min="0" max="100">
+            <span class="time" id="duration">0:00</span>
+        </div>
+        <div class="controls">
+            <button class="pill-btn" id="loopBtn" onclick="toggleLoop()">🔁 တစ်ပုဒ်တည်း</button>
+            <button class="ctrl-btn" onclick="prevSong()">⏮</button>
+            <button class="play-btn" id="playPauseBtn" onclick="togglePlay()">▶</button>
+            <button class="ctrl-btn" onclick="nextSong()">⏭</button>
+            <button class="pill-btn" id="lyricsToggleBtn" onclick="toggleLyrics()">📜 စာသား</button>
+        </div>
+    </div>
+
+    <audio id="audioPlayer"></audio>
+
+    <script>
+        // သီချင်းစာရင်း (သင်၏ Supabase MP3 Link များနှင့် အမျိုးအစားများကို ဤနေရာတွင် ထည့်သွင်းပါ)
+                const songs = [
+            {
+                title: "ဒိသာဖရဏမေတ္တာပွားပုံ",
+                artist: "စိုးစန္ဒာထွန်းနှင့်ဝတ်အဖွဲ့",
+                category: "ဗုဒ္ဓမေတ္တာပန်း",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/BuddhaMettaPan/DiTharPhaRaNaMettaPwarPone-SoeSanDarTunHnintWatAPhwe.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း",
+                artist: "စိုးစန္ဒာထွန်း",
+                category: "ဗုဒ္ဓမေတ္တာပန်း",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/BuddhaMettaPan/BuddhaMettaPan-SoeSanDarTun.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "အန္တရာယ်ကင်း",
+                artist: "စိုးစန္ဒာထွန်း",
+                category: "ဗုဒ္ဓမေတ္တာပန်း",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/BuddhaMettaPan/AnTaYalKin-SoeSanDarTun.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "အောင်စေ ပိုင်စေ",
+                artist: "စိုးစန္ဒာထွန်း",
+                category: "ဗုဒ္ဓမေတ္တာပန်း",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/BuddhaMettaPan/AungSayPaingSay-SoeSanDarTun.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "အောင်နိမိတ်",
+                artist: "စိုးစန္ဒာထွန်း",
+                category: "ဗုဒ္ဓမေတ္တာပန်း",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/BuddhaMettaPan/AungNiMake-SoeSanDarTun.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "သမ္ဗုဒ္ဓေ",
+                artist: "စိုးစန္ဒာထွန်း",
+                category: "ဗုဒ္ဓမေတ္တာပန်း",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/BuddhaMettaPan/ThanBuddhe-SoeSanDarTun.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "မေတ္တာဂုဏ်",
+                artist: "စိုးစန္ဒာထွန်း",
+                category: "ဗုဒ္ဓမေတ္တာပန်း",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/BuddhaMettaPan/MettaGone-SoeSanDarTun.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "မေတ္တာသုတ်တော်လာမေတ္တာ(၁၁)ပွားနည်း",
+                artist: "စိုးစန္ဒာထွန်း",
+                category: "ဗုဒ္ဓမေတ္တာပန်း",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/BuddhaMettaPan/MettaThokeTawLarMetta-11-NeePwarNee-SoeSanDarTun.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ရောင်တော်ဖွင့်",
+                artist: "စိုးစန္ဒာထွန်း",
+                category: "ကြည်နူးဖွယ် နံနက်ခင်းအဖွင့်",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/KyiNuuPhwalNanNatKhinAPhwint/YaungTawPhwint-SoeSanDarTun.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "လင်းရောင်ခြည်ဦး",
+                artist: "စိုးစန္ဒာထွန်း",
+                category: "ကြည်နူးဖွယ် နံနက်ခင်းအဖွင့်",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/KyiNuuPhwalNanNatKhinAPhwint/LinYaungChiOo-SoeSanDarTun.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "အစိန္တေယျ",
+                artist: "စိုးစန္ဒာထွန်း",
+                category: "ကြည်နူးဖွယ် နံနက်ခင်းအဖွင့်",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/KyiNuuPhwalNanNatKhinAPhwint/ASeinTayYa-SoeSanDarTun.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "စိန္တာမဏိ",
+                artist: "စိုးစန္ဒာထွန်း",
+                category: "ကြည်နူးဖွယ် နံနက်ခင်းအဖွင့်",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/KyiNuuPhwalNanNatKhinAPhwint/SeinTarMaNi-SoeSanDarTun.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ခြောက်သွယ်ရောင်ခြည်တော်",
+                artist: "စိုးစန္ဒာထွန်း",
+                category: "ကြည်နူးဖွယ် နံနက်ခင်းအဖွင့်",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/KyiNuuPhwalNanNatKhinAPhwint/ChaukTwalYaungChiTaw-SoeSanDarTun.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဂုဏ်တော်ကိုးသွယ်",
+                artist: "စိုးစန္ဒာထွန်း",
+                category: "ကြည်နူးဖွယ် နံနက်ခင်းအဖွင့်",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/KyiNuuPhwalNanNatKhinAPhwint/GunTawKoeThwal-SoeSanDarTun.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "အနန္တငါးပါးကန်တော့ခန်း",
+                artist: "စိုးစန္ဒာထွန်း",
+                category: "ကြည်နူးဖွယ် နံနက်ခင်းအဖွင့်",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/KyiNuuPhwalNanNatKhinAPhwint/ANanTaNgarParKanTawKhan-SoeSanDarTun.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ကြည်နူးဖွယ်",
+                artist: "စိုးစန္ဒာထွန်း",
+                category: "ကြည်နူးဖွယ် နံနက်ခင်းအဖွင့်",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/KyiNuuPhwalNanNatKhinAPhwint/KyiNuuPhwal-SoeSanDarTun.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "အနန္တငါးဖြာ",
+                artist: "စိုးစန္ဒာထွန်း",
+                category: "ကြည်နူးဖွယ် နံနက်ခင်းအဖွင့်",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/KyiNuuPhwalNanNatKhinAPhwint/ANanTaNgarPhyar-SoeSanDarTun.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "သုမေဓာရသေ့",
+                artist: "စိုးစန္ဒာထွန်း",
+                category: "ကြည်နူးဖွယ် နံနက်ခင်းအဖွင့်",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/KyiNuuPhwalNanNatKhinAPhwint/ThuMayDharYaTe-SoeSanDarTun.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "သမ္ဗုဒ္ဓေတန်ခိုး",
+                artist: "ရာဇာဝင်းတင့် ၊ စိုးစန္ဒာထွန်း",
+                category: "ငါးမျိုး သမ္ဗုဒ္ဓေ",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/NgarMyoThanBudde/ThanBuddeTaKhoe-YarZarWinTint-SoeSanDarTun.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "အောင်သမ္ဗုဒ္ဓေ",
+                artist: "ရာဇာဝင်းတင့်",
+                category: "ငါးမျိုး သမ္ဗုဒ္ဓေ",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/NgarMyoThanBudde/AungThanBudde-YarZarWinTint.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "အရှေ့ကျွန်းသမ္ဗုဒ္ဓေ",
+                artist: "နီနီဝင်းရွှေ",
+                category: "ငါးမျိုး သမ္ဗုဒ္ဓေ",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/NgarMyoThanBudde/AShaeKywanThanBudde-NiNiWinShwe.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "အနောက်ကျွန်းသမ္ဗုဒ္ဓေ",
+                artist: "စိုးစန္ဒာထွန်း",
+                category: "ငါးမျိုး သမ္ဗုဒ္ဓေ",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/NgarMyoThanBudde/ANaukKywanThanBudde-SoeSanDarTun.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "မင်္ဂလာမိုး",
+                artist: "ရီရီသန့်",
+                category: "ငါးမျိုး သမ္ဗုဒ္ဓေ",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/NgarMyoThanBudde/MinGaLarMoe-YeYeThant.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "အောင်စေ",
+                artist: "တင်တင်မြ",
+                category: "ငါးမျိုး သမ္ဗုဒ္ဓေ",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/NgarMyoThanBudde/AungSay-TinTinMya.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "တောင်ကျွန်းသမ္ဗုဒ္ဓေ",
+                artist: "ရီရီသန့်",
+                category: "ငါးမျိုး သမ္ဗုဒ္ဓေ",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/NgarMyoThanBudde/TaungKywanThanBudde-YeYeThant.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "မြောက်ကျွန်းသမ္ဗုဒ္ဓေ",
+                artist: "တင်တင်မြ",
+                category: "ငါးမျိုး သမ္ဗုဒ္ဓေ",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/NgarMyoThanBudde/MyaukKywanThanBudde-TinTinMya.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ယုံကြည်မှု",
+                artist: "စိုးစန္ဒာထွန်း",
+                category: "အနန္တဝေနေယျမေတ္တာပို့",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/ANanTaVeNeYaMettaPoe/YoneKyiHmu-SoeSanDarTun.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "စေတနာက အဓိကပါ",
+                artist: "ရာဇာဝင်းတင့်",
+                category: "အနန္တဝေနေယျမေတ္တာပို့",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/ANanTaVeNeYaMettaPoe/SayTaNarADiKaPar-YarZarWinThint.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ကောင်းကျိုးလိုရာဆန္ဒပြည့်ပါစေ",
+                artist: "နီနီဝင်းရွှေ",
+                category: "အနန္တဝေနေယျမေတ္တာပို့",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/ANanTaVeNeYaMettaPoe/KaungKyoeLoYarSanDaPyaeParSay-NiNiWinShwe.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "မေတ္တာပို့",
+                artist: "ဗညားဟန်",
+                category: "အနန္တဝေနေယျမေတ္တာပို့",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/ANanTaVeNeYaMettaPoe/MettaPoe-BaNyarHan.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "လာဘ်မိုးစည်းစိမ်",
+                artist: "ရွှေယမင်းဦး",
+                category: "အနန္တဝေနေယျမေတ္တာပို့",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/ANanTaVeNeYaMettaPoe/LatMoeSeeSein-ShweYaMinOo.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဘေးရန်ကြောင့်ကြ ဆင်းရဲကင်းပါစေ",
+                artist: "ကိုင်ဇာ",
+                category: "အနန္တဝေနေယျမေတ္တာပို့",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/ANanTaVeNeYaMettaPoe/BayYanKyauntKyaSinYeKinParSay-KaiZar.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဂုဏ်သတင်းနှင့် ထုံသင်းကြပါစေ",
+                artist: "ဗညားဟန် ၊ ပန်းအိဖြူ",
+                category: "အနန္တဝေနေယျမေတ္တာပို့",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/ANanTaVeNeYaMettaPoe/GoneThaDinHnintHtoeThinKyaParSay-BaNyarHan-PanEiPhyu.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ရောင်ဝါနေထက် လင်းပါစေ",
+                artist: "ဗညားဟန်",
+                category: "အနန္တဝေနေယျမေတ္တာပို့",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/ANanTaVeNeYaMettaPoe/YaungWarNayThoeLinParSay-BaNyarHan.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ခန္ဓသုတ် ပရိတ်တန်ခိုး",
+                artist: "ပန်းအိဖြူ",
+                category: "အနန္တဝေနေယျမေတ္တာပို့",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/ANanTaVeNeYaMettaPoe/KhanDaThokePaYeikTaKhoe-PanEiPhyu.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ကျေးဇူးရှင်",
+                artist: "ပန်းအိဖြူ",
+                category: "အနန္တဝေနေယျမေတ္တာပို့",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/ANanTaVeNeYaMettaPoe/KyayZuuShin-PanEiPhyu.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ကောင်းမှုကုသိုလ် ဖြစ်စေသော်",
+                artist: "ဗညားဟန်",
+                category: "အနန္တဝေနေယျမေတ္တာပို့",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/ANanTaVeNeYaMettaPoe/KaungHmuKuThoPyintSayTaw-BaNyarHan.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "အရသာ",
+                artist: "မေရွက်ဝါ",
+                category: "အနန္တဝေနေယျမေတ္တာပို့",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/ANanTaVeNeYaMettaPoe/AYaThar-MayYwatWar.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "သင့်မြတ်ကြပါစေ",
+                artist: "ဗညားဟန်",
+                category: "အနန္တဝေနေယျမေတ္တာပို့",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/ANanTaVeNeYaMettaPoe/ThintMyatKyaParSay-BaNyarHan.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ရွှေလာဘ်ပွင့်ပွား နမောငါး",
+                artist: "တင်တင်မြ",
+                category: "ရွှေလာဘ်တံခါးကြီးဖွင့်ပါဦး",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/ShewLatTanKharKyiPhwintParOo/ShweLatPwintPwarNaMawNgar-TinTinMya.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ရွှေလာဘ်တံခါးကြီးဖွင့်ပါဦး",
+                artist: "ရာဇာဝင်းတင့်",
+                category: "ရွှေလာဘ်တံခါးကြီးဖွင့်ပါဦး",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/ShewLatTanKharKyiPhwintParOo/ShewLatTaKharGyiPhwintParOo-YarZarWinTint.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ရွှေလာဘ်ပွင့်စေသော်",
+                artist: "ရီရီသန့်",
+                category: "ရွှေလာဘ်တံခါးကြီးဖွင့်ပါဦး",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/ShewLatTanKharKyiPhwintParOo/ShweLatPwintSayTaw-YeYeThant.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "အောင်စေပိုင်စေခိုင်စေနိုင်စေ",
+                artist: "စိုးစန္ဒာထွန်း",
+                category: "ရွှေလာဘ်တံခါးကြီးဖွင့်ပါဦး",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/ShewLatTanKharKyiPhwintParOo/AungSayPaingSayKhingSayNaingSay-SoeSanDarTun.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ခေတ်သစ် သူဌေးဝါဒ",
+                artist: "ရာဇာဝင်းတင့်",
+                category: "ရွှေလာဘ်တံခါးကြီးဖွင့်ပါဦး",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/ShewLatTanKharKyiPhwintParOo/KhetThitThaHtayWarDa-YarZarWinTint.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "အောင်နိမိတ်",
+                artist: "ရီရီသန့်",
+                category: "ရွှေလာဘ်တံခါးကြီးဖွင့်ပါဦး",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/ShewLatTanKharKyiPhwintParOo/AungNiMake-YeYeThant.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "လက်တွေ့သူဌေးဝါဒ",
+                artist: "သုမောင်",
+                category: "ရွှေလာဘ်တံခါးကြီးဖွင့်ပါဦး",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/ShewLatTanKharKyiPhwintParOo/LatTwayThaHtayWarDa-ThuMg.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "သီရိရတနာ",
+                artist: "ဖိုးသောကြာ ၊ ပန်းအိဖြူ",
+                category: "ရွှေလာဘ်တံခါးကြီးဖွင့်ပါဦး",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/ShewLatTanKharKyiPhwintParOo/ThiRiYaTaNar-PhoeThaukKyar-PanEiPhyu.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဣစ္ဆာသယငွေ",
+                artist: "သုမောင်",
+                category: "ရွှေလာဘ်တံခါးကြီးဖွင့်ပါဦး",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/ShewLatTanKharKyiPhwintParOo/EitSarThaYaNgwe-ThuMg.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "အလှူပေး သူဌေးဖြစ်",
+                artist: "သဲနုဆည်းဆာ",
+                category: "ရွှေလာဘ်တံခါးကြီးဖွင့်ပါဦး",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/ShewLatTanKharKyiPhwintParOo/AHluPayThaHtayPhyint-TheNuSeeSar.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "မေတ္တာပို့တေး",
+                artist: "သိန်းလှမော်နှင့်အဖွဲ့",
+                category: "ရွှေလာဘ်တံခါးကြီးဖွင့်ပါဦး",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/ShewLatTanKharKyiPhwintParOo/MettaPoeTay-TheinHlaHnintAPhwet.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "အစိန္တေယျ",
+                artist: "ဟေမာနေဝင်း",
+                category: "ဗုဒ္ဓတေးများ - ဟေမာနေဝင်း",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/BuddhaTayMyar/ASeinTayYa-HayMarNayWin.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "အောင်ခြင်းရှစ်ပါး",
+                artist: "ဟေမာနေဝင်း",
+                category: "ဗုဒ္ဓတေးများ - ဟေမာနေဝင်း",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/BuddhaTayMyar/AungChinShitPar-HayMarNayWin.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဂုဏ်တော်ကိုးပါး",
+                artist: "ဟေမာနေဝင်း",
+                category: "ဗုဒ္ဓတေးများ - ဟေမာနေဝင်း",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/BuddhaTayMyar/GoneTawKoePar-HayMarNayWin.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "မဂ္ဂင်ရှစ်ပါး",
+                artist: "ဟေမာနေဝင်း",
+                category: "ဗုဒ္ဓတေးများ - ဟေမာနေဝင်း",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/BuddhaTayMyar/MatGinShitPar-HayMarNayWin.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "မေတ္တာဂုဏ်ရည်",
+                artist: "ဟေမာနေဝင်း",
+                category: "ဗုဒ္ဓတေးများ - ဟေမာနေဝင်း",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/BuddhaTayMyar/MettaGoneYe-HayMarNayWin.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ငါးပါးပဉ္စသီ",
+                artist: "ဟေမာနေဝင်း",
+                category: "ဗုဒ္ဓတေးများ - ဟေမာနေဝင်း",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/BuddhaTayMyar/NgarParPinSaThi-HayMarNayWin.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ရှင်သီ၀လိ",
+                artist: "ဟေမာနေဝင်း",
+                category: "ဗုဒ္ဓတေးများ - ဟေမာနေဝင်း",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/BuddhaTayMyar/ShinThiWaLi-HayMarNayWin.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "သမ္ဗုဒ္ဓေ",
+                artist: "ဟေမာနေဝင်း",
+                category: "ဗုဒ္ဓတေးများ - ဟေမာနေဝင်း",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/BuddhaTayMyar/ThanBudde-HayMarNayWin.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ရောင်ခြည်တော်ဖွင့်",
+                artist: "ဟေမာနေဝင်း",
+                category: "ဗုဒ္ဓတေးများ - ဟေမာနေဝင်း",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/BuddhaTayMyar/YaungChiTawAPhwint-HayMarNayWin.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "သီလာမြေယံ",
+                artist: "မာမာအေး",
+                category: "ဗောဓိရွှေကျောင်း - ဒေါ်မာမာအေး",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/BoDhiShweKyaung/ThiLarMyayYan-DawMarMarAye.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗောဓိပင်နှင့်ရွှေပလ္လင်",
+                artist: "မာမာအေး",
+                category: "ဗောဓိရွှေကျောင်း - ဒေါ်မာမာအေး",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/BoDhiShweKyaung/BoDhiPinHnintShwePaLin-DawMarMarAye.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "မင်္ဂလာ(၁၂)ပါး",
+                artist: "မာမာအေး",
+                category: "ဗောဓိရွှေကျောင်း - ဒေါ်မာမာအေး",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/BoDhiShweKyaung/MinGaLar-12-Par-DawMarMarAye.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "နီးအောင်ပင်လှမ်း",
+                artist: "မာမာအေး",
+                category: "ဗောဓိရွှေကျောင်း - ဒေါ်မာမာအေး",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/BoDhiShweKyaung/NeeAungPinHlan-DawMarMarAye.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "သိကြာသာသနာ",
+                artist: "မာမာအေး",
+                category: "ဗောဓိရွှေကျောင်း - ဒေါ်မာမာအေး",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/BoDhiShweKyaung/ThiKyarTharThaNar-DawMarMarAye.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗောဓိရွှေကျောင်း",
+                artist: "မာမာအေး",
+                category: "ဗောဓိရွှေကျောင်း - ဒေါ်မာမာအေး",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/BoDhiShweKyaung/BoDhiShweKyaung-DawMarMarAye.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "မဟာဒုက်",
+                artist: "မာမာအေး",
+                category: "ဗောဓိရွှေကျောင်း - ဒေါ်မာမာအေး",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/BoDhiShweKyaung/MaHarDoke-DawMarMarAye.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "မိဘမေတ္တာ",
+                artist: "မာမာအေး",
+                category: "ဗောဓိရွှေကျောင်း - ဒေါ်မာမာအေး",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/BoDhiShweKyaung/MiBaMetta-DawMarMarAye.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ရှင်သီ၀လိ",
+                artist: "မာမာအေး",
+                category: "ဗောဓိရွှေကျောင်း - ဒေါ်မာမာအေး",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/BoDhiShweKyaung/ShinThiWaLi-DawMarMarAye.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဂုဏ်တော်အဖွင့်",
+                artist: "မာမာအေး",
+                category: "ဗောဓိရွှေကျောင်း - ဒေါ်မာမာအေး",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/BoDhiShweKyaung/GoneTawAPhwint-DawMarMarAye.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓနေ့",
+                artist: "ဒေါ်ရီရီသန့် ၊ ဒေါ်ဝင်းဝင်းအောင်",
+                category: "မြတ်ဗုဒ္ဓ အခါတော်နေ့များ ဓမ္မဂီတ - ဒေါ်ရီရီသန့် ၊ ဒေါ်ဝင်းဝင်းအောင်",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/MyatBuddhaAKharTawNayMyar/BuddhaNay-DawYeYeThant-DawWinWinAung.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "မဟာသမယနေ့",
+                artist: "ဒေါ်ရီရီသန့် ၊ ဒေါ်ဝင်းဝင်းအောင်",
+                category: "မြတ်ဗုဒ္ဓ အခါတော်နေ့များ ဓမ္မဂီတ - ဒေါ်ရီရီသန့် ၊ ဒေါ်ဝင်းဝင်းအောင်",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/MyatBuddhaAKharTawNayMyar/MaHarThaMaYaNay-DawYeYeThant-DawWinWinAung.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဓမ္မစကြာနေ့",
+                artist: "ဒေါ်ရီရီသန့် ၊ ဒေါ်ဝင်းဝင်းအောင်",
+                category: "မြတ်ဗုဒ္ဓ အခါတော်နေ့များ ဓမ္မဂီတ - ဒေါ်ရီရီသန့် ၊ ဒေါ်ဝင်းဝင်းအောင်",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/MyatBuddhaAKharTawNayMyar/DhaMaSatKyarNay-DawYeYeThant-DawWinWinAung.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "မေတ္တာအခါတော်နေ့",
+                artist: "ဒေါ်ရီရီသန့် ၊ ဒေါ်ဝင်းဝင်းအောင်",
+                category: "မြတ်ဗုဒ္ဓ အခါတော်နေ့များ ဓမ္မဂီတ - ဒေါ်ရီရီသန့် ၊ ဒေါ်ဝင်းဝင်းအောင်",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/MyatBuddhaAKharTawNayMyar/MettaAKharTawNay-DawYeYeThant-DawWinWinAung.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဂရုဓမ္မအခါတော်နေ့",
+                artist: "ဒေါ်ရီရီသန့် ၊ ဒေါ်ဝင်းဝင်းအောင်",
+                category: "မြတ်ဗုဒ္ဓ အခါတော်နေ့များ ဓမ္မဂီတ - ဒေါ်ရီရီသန့် ၊ ဒေါ်ဝင်းဝင်းအောင်",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/MyatBuddhaAKharTawNayMyar/GaRuDhaMaAKharTawNay-DawYeYeThant-DawWinWinAung.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "အဘိဓမ္မာအခါတော်နေ့",
+                artist: "ဒေါ်ရီရီသန့် ၊ ဒေါ်ဝင်းဝင်းအောင်",
+                category: "မြတ်ဗုဒ္ဓ အခါတော်နေ့များ ဓမ္မဂီတ - ဒေါ်ရီရီသန့် ၊ ဒေါ်ဝင်းဝင်းအောင်",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/MyatBuddhaAKharTawNayMyar/ABhiDaMarAKharTawNay-DawYeYeThant-DawWinWinAung.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "သာမညဖလအခါတော်နေ့",
+                artist: "ဒေါ်ရီရီသန့် ၊ ဒေါ်ဝင်းဝင်းအောင်",
+                category: "မြတ်ဗုဒ္ဓ အခါတော်နေ့များ ဓမ္မဂီတ - ဒေါ်ရီရီသန့် ၊ ဒေါ်ဝင်းဝင်းအောင်",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/MyatBuddhaAKharTawNayMyar/TharMinNyaPhaLaAKarTawNay-DawYeYeThant-DawWinWinAung.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ရှင်တစ်ထောင်နေ့",
+                artist: "ဒေါ်ရီရီသန့် ၊ ဒေါ်ဝင်းဝင်းအောင်",
+                category: "မြတ်ဗုဒ္ဓ အခါတော်နေ့များ ဓမ္မဂီတ - ဒေါ်ရီရီသန့် ၊ ဒေါ်ဝင်းဝင်းအောင်",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/MyatBuddhaAKharTawNayMyar/ShinTaHtaungNay-DawYeYeThant-DawWinWinAung.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဩဝါဒပါတိမောက်အခါတော်နေ့",
+                artist: "ဒေါ်ရီရီသန့် ၊ ဒေါ်ဝင်းဝင်းအောင်",
+                category: "မြတ်ဗုဒ္ဓ အခါတော်နေ့များ ဓမ္မဂီတ - ဒေါ်ရီရီသန့် ၊ ဒေါ်ဝင်းဝင်းအောင်",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/MyatBuddhaAKharTawNayMyar/AoWarDaParTiMaukAKarTawNay-DawYeYeThant-DawWinWinAung.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ပြည်တော်ပြန်အခါတော်နေ့",
+                artist: "ဒေါ်ရီရီသန့် ၊ ဒေါ်ဝင်းဝင်းအောင်",
+                category: "မြတ်ဗုဒ္ဓ အခါတော်နေ့များ ဓမ္မဂီတ - ဒေါ်ရီရီသန့် ၊ ဒေါ်ဝင်းဝင်းအောင်",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/MyatBuddhaAKharTawNayMyar/PyiTawPyanAKharTawNay-DawYeYeThant-DawWinWinAung.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "အလှူတော်မင်္ဂလာ",
+                artist: "ရန်အောင်",
+                category: "အလှူတော်မင်္ဂလာ",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/AHluTawMinGaLar/AHluTawMinGaLar-YanAung.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဖက်ဖူးဆင် ခင်ကြိုက်တယ်",
+                artist: "ချိုပြုံး",
+                category: "အလှူတော်မင်္ဂလာ",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/AHluTawMinGaLar/PhatPhuSinKhinKyitTal-ChoPyine.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "သာသနာ့အမွေခံ",
+                artist: "တင်တင်မြ",
+                category: "အလှူတော်မင်္ဂလာ",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/AHluTawMinGaLar/ThaTaNaAMwayKhan-TinTinMya.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "သီရိရတနာ",
+                artist: "ရီရီသန့်",
+                category: "အလှူတော်မင်္ဂလာ",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/AHluTawMinGaLar/ThiRiYaTaNar-YeYeThant.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "အောင်စည်ဗျောသံ",
+                artist: "မောင်မောင်ကြီး",
+                category: "အလှူတော်မင်္ဂလာ",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/AHluTawMinGaLar/AungSiByawThan-MgMgGyi.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဇေယျာရွှေမြေ",
+                artist: "သုမောင်",
+                category: "အလှူတော်မင်္ဂလာ",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/AHluTawMinGaLar/ZayYarShweMyay-ThuMg.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "သီရိဓမ္မာ",
+                artist: "မင်းနောင်",
+                category: "အလှူတော်မင်္ဂလာ",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/AHluTawMinGaLar/ThiRiDaMar-MinNaung.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ပဉ္စင်းအစ်မ",
+                artist: "ထား",
+                category: "အလှူတော်မင်္ဂလာ",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/AHluTawMinGaLar/PinZinAMa-Htarr.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ရတနာပုံ",
+                artist: "တင်တင်မြ",
+                category: "အလှူတော်မင်္ဂလာ",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/AHluTawMinGaLar/YaTaNarPone-TinTinMya.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "မင်္ဂလာ(၁၂)ပါး",
+                artist: "အဖွဲ့",
+                category: "အလှူတော်မင်္ဂလာ",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/AHluTawMinGaLar/MinGaLar-12-Par-APhwet.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "တေဘုမ္မာ",
+                artist: "မောင်မောင်ကြီး၊ တင်တင်မြ၊ ရီရီသန့်",
+                category: "တေဘုမ္မာရှင်တမ်း",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/TayBoneMarShinTan/TayBoneMar-MgMgGyi-TinTinMya-YeYeThant.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "နိဗ္ဗာနတေးထပ်",
+                artist: "ရီရီသန့်",
+                category: "တေဘုမ္မာရှင်တမ်း",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/TayBoneMarShinTan/NibbaNaTayHtet-YeYeThant.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "မျက်ကန်းခရီးသည်",
+                artist: "မောင်မောင်ကြီး",
+                category: "တေဘုမ္မာရှင်တမ်း",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/TayBoneMarShinTan/MyatKanKhaYeeTal-MgMgGyi.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဘ၀သံသရာ",
+                artist: "မောင်မောင်ကြီး၊ တင်တင်မြ",
+                category: "တေဘုမ္မာရှင်တမ်း",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/TayBoneMarShinTan/BaWaThanThaYar-MgMgGyi-TinTinMya.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "အရဟံဂုဏ်တော်ရှင်",
+                artist: "မောင်မောင်ကြီး၊ တင်တင်မြ၊ ရီရီသန့်",
+                category: "တေဘုမ္မာရှင်တမ်း",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/TayBoneMarShinTan/ARaHanGoneShin-MgMgGyi-TinTinMya-YeYeThant.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "သံဝေဂ သံသာ",
+                artist: "မောင်မောင်ကြီး၊ တင်တင်မြ၊ ရီရီသန့်",
+                category: "တေဘုမ္မာရှင်တမ်း",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/TayBoneMarShinTan/ThanWaiGaThanThar-MgMgGyi-TinTinMya-YeYeThant.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ပထမ(ဗောဓိပင်နှင့်ရွှေပလ္လင်)",
+                artist: "ရီရီသန့်",
+                category: "မြတ်စွာဗုဒ္ဓ သတ္တဌာန",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/MyatBuddhaTatTaHtarNa/1.PaHtaMa-BoDhiPinHnintShwePaLin-YeYeThant.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဒုတိယ(ရွှေပလ္လင်)",
+                artist: "စိမ်းမို့မို့",
+                category: "မြတ်စွာဗုဒ္ဓ သတ္တဌာန",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/MyatBuddhaTatTaHtarNa/2.DuTiYa-ShwePaLin-SeinMoeMoe.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "တတိယ(စင်္ကြန်ကြွချီခြင်း)",
+                artist: "ခင်ညွန့်ရီ",
+                category: "မြတ်စွာဗုဒ္ဓ သတ္တဌာန",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/MyatBuddhaTatTaHtarNa/3.TaTiYa-ZinKyanKywaChiChin-KhinNyutYe.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "စတုတ္ထ(ရတနာဃရရွှေစံအိမ်)",
+                artist: "ကေတုဝင်းထွဋ်",
+                category: "မြတ်စွာဗုဒ္ဓ သတ္တဌာန",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/MyatBuddhaTatTaHtarNa/4.SaTokeHta-YaTaNarGaRaSanEain-KayTuWinHtut.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ပဉ္စမ(ဆိတ်ကျောင်းညောင်ပင်)",
+                artist: "တင်ဦးလေး",
+                category: "မြတ်စွာဗုဒ္ဓ သတ္တဌာန",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/MyatBuddhaTatTaHtarNa/5.PinSaMa-SakeKyaungNyaungPin-TinOoLay.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဆဋ္ဌမ(မုံစလိန္ဒာအိုင်)",
+                artist: "တင်တင်မြ",
+                category: "မြတ်စွာဗုဒ္ဓ သတ္တဌာန",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/MyatBuddhaTatTaHtarNa/6.SatHtaMa-MoneSaLainDarEaing-TinTinMya.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "သတ္တမ(လင်းလွန်းပင်)",
+                artist: "ထား",
+                category: "မြတ်စွာဗုဒ္ဓ သတ္တဌာန",
+                url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/MyatBuddhaTatTaHtarNa/7.TatTaMa-LinnLwinPin-Htarr.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ဓမ္မပူဇာတေးအလင်္ကာ အပိုင်း(၁) (ယဉ်ကျေးမှုဝန်ကြီးဌာန)",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ဓမ္မပူဇာတေးအလင်္ကာ အပိုင်း(၁) (ယဉ်ကျေးမှုဝန်ကြီးဌာန)",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ဓမ္မပူဇာတေးအလင်္ကာ အပိုင်း(၁) (ယဉ်ကျေးမှုဝန်ကြီးဌာန)",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ဓမ္မပူဇာတေးအလင်္ကာ အပိုင်း(၁) (ယဉ်ကျေးမှုဝန်ကြီးဌာန)",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ဓမ္မပူဇာတေးအလင်္ကာ အပိုင်း(၁) (ယဉ်ကျေးမှုဝန်ကြီးဌာန)",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ဓမ္မပူဇာတေးအလင်္ကာ အပိုင်း(၁) (ယဉ်ကျေးမှုဝန်ကြီးဌာန)",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ဓမ္မပူဇာတေးအလင်္ကာ အပိုင်း(၁) (ယဉ်ကျေးမှုဝန်ကြီးဌာန)",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ဓမ္မပူဇာတေးအလင်္ကာ အပိုင်း(၁) (ယဉ်ကျေးမှုဝန်ကြီးဌာန)",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ဓမ္မပူဇာတေးအလင်္ကာ အပိုင်း(၁) (ယဉ်ကျေးမှုဝန်ကြီးဌာန)",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ဓမ္မပူဇာတေးအလင်္ကာ အပိုင်း(၁) (ယဉ်ကျေးမှုဝန်ကြီးဌာန)",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ဓမ္မပူဇာတေးအလင်္ကာ အပိုင်း(၁) (ယဉ်ကျေးမှုဝန်ကြီးဌာန)",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မဟာဗုဒ္ဓဝင်",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မဟာဗုဒ္ဓဝင်",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မဟာဗုဒ္ဓဝင်",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မဟာဗုဒ္ဓဝင်",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မဟာဗုဒ္ဓဝင်",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မဟာဗုဒ္ဓဝင်",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မဟာဗုဒ္ဓဝင်",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မဟာဗုဒ္ဓဝင်",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မဟာဗုဒ္ဓဝင်",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မဟာဗုဒ္ဓဝင်",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "စိုးစန္ဒာထွန်း",
+                category: "အောင်ကျက်သရေဆောင် မင်္ဂလာတေးများ - စိုးစန္ဒာထွန်း",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "စိုးစန္ဒာထွန်း",
+                category: "အောင်ကျက်သရေဆောင် မင်္ဂလာတေးများ - စိုးစန္ဒာထွန်း",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "စိုးစန္ဒာထွန်း",
+                category: "အောင်ကျက်သရေဆောင် မင်္ဂလာတေးများ - စိုးစန္ဒာထွန်း",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "စိုးစန္ဒာထွန်း",
+                category: "အောင်ကျက်သရေဆောင် မင်္ဂလာတေးများ - စိုးစန္ဒာထွန်း",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "စိုးစန္ဒာထွန်း",
+                category: "အောင်ကျက်သရေဆောင် မင်္ဂလာတေးများ - စိုးစန္ဒာထွန်း",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "စိုးစန္ဒာထွန်း",
+                category: "အောင်ကျက်သရေဆောင် မင်္ဂလာတေးများ - စိုးစန္ဒာထွန်း",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "စိုးစန္ဒာထွန်း",
+                category: "အောင်ကျက်သရေဆောင် မင်္ဂလာတေးများ - စိုးစန္ဒာထွန်း",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "စိုးစန္ဒာထွန်း",
+                category: "အောင်ကျက်သရေဆောင် မင်္ဂလာတေးများ - စိုးစန္ဒာထွန်း",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "စိုးစန္ဒာထွန်း",
+                category: "အောင်ကျက်သရေဆောင် မင်္ဂလာတေးများ - စိုးစန္ဒာထွန်း",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "ဒေါ်မာမာအေး",
+                category: "ဓမ္မစကြာပူဇာတေး - ဒေါ်မာမာအေး",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "ဒေါ်မာမာအေး",
+                category: "ဓမ္မစကြာပူဇာတေး - ဒေါ်မာမာအေး",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "ဒေါ်မာမာအေး",
+                category: "ဓမ္မစကြာပူဇာတေး - ဒေါ်မာမာအေး",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "ဒေါ်မာမာအေး",
+                category: "ဓမ္မစကြာပူဇာတေး - ဒေါ်မာမာအေး",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "ဒေါ်မာမာအေး",
+                category: "ဓမ္မစကြာပူဇာတေး - ဒေါ်မာမာအေး",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "ဒေါ်မာမာအေး",
+                category: "ဓမ္မစကြာပူဇာတေး - ဒေါ်မာမာအေး",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "ဒေါ်မာမာအေး",
+                category: "ဓမ္မစကြာပူဇာတေး - ဒေါ်မာမာအေး",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "ဒေါ်မာမာအေး",
+                category: "ဓမ္မစကြာပူဇာတေး - ဒေါ်မာမာအေး",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "ဒေါ်မာမာအေး",
+                category: "နှစ်ကျိပ်ရှစ်ဆူ - ဒေါ်မာမာအေး",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "ဒေါ်မာမာအေး",
+                category: "နှစ်ကျိပ်ရှစ်ဆူ - ဒေါ်မာမာအေး",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "ဒေါ်မာမာအေး",
+                category: "နှစ်ကျိပ်ရှစ်ဆူ - ဒေါ်မာမာအေး",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "ဒေါ်မာမာအေး",
+                category: "နှစ်ကျိပ်ရှစ်ဆူ - ဒေါ်မာမာအေး",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "ဒေါ်မာမာအေး",
+                category: "နှစ်ကျိပ်ရှစ်ဆူ - ဒေါ်မာမာအေး",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "ဒေါ်မာမာအေး",
+                category: "နှစ်ကျိပ်ရှစ်ဆူ - ဒေါ်မာမာအေး",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "ဒေါ်မာမာအေး",
+                category: "နှစ်ကျိပ်ရှစ်ဆူ - ဒေါ်မာမာအေး",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "ဒေါ်မာမာအေး",
+                category: "နှစ်ကျိပ်ရှစ်ဆူ - ဒေါ်မာမာအေး",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "ဒေါ်မာမာအေး",
+                category: "နှစ်ကျိပ်ရှစ်ဆူ - ဒေါ်မာမာအေး",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "ဒေါ်မာမာအေး",
+                category: "နှစ်ကျိပ်ရှစ်ဆူ - ဒေါ်မာမာအေး",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ဖူးမျှော်ကန်တော့ပါ၏ ဘုရား - ငြိမ်းငြိမ်းအိ၊ရာဇာဝင်းတင့်၊မေဆွိ၊သုမောင်",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ဖူးမျှော်ကန်တော့ပါ၏ ဘုရား - ငြိမ်းငြိမ်းအိ၊ရာဇာဝင်းတင့်၊မေဆွိ၊သုမောင်",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ဖူးမျှော်ကန်တော့ပါ၏ ဘုရား - ငြိမ်းငြိမ်းအိ၊ရာဇာဝင်းတင့်၊မေဆွိ၊သုမောင်",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ဖူးမျှော်ကန်တော့ပါ၏ ဘုရား - ငြိမ်းငြိမ်းအိ၊ရာဇာဝင်းတင့်၊မေဆွိ၊သုမောင်",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ဖူးမျှော်ကန်တော့ပါ၏ ဘုရား - ငြိမ်းငြိမ်းအိ၊ရာဇာဝင်းတင့်၊မေဆွိ၊သုမောင်",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ဖူးမျှော်ကန်တော့ပါ၏ ဘုရား - ငြိမ်းငြိမ်းအိ၊ရာဇာဝင်းတင့်၊မေဆွိ၊သုမောင်",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ဖူးမျှော်ကန်တော့ပါ၏ ဘုရား - ငြိမ်းငြိမ်းအိ၊ရာဇာဝင်းတင့်၊မေဆွိ၊သုမောင်",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ဖူးမျှော်ကန်တော့ပါ၏ ဘုရား - ငြိမ်းငြိမ်းအိ၊ရာဇာဝင်းတင့်၊မေဆွိ၊သုမောင်",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ဖူးမျှော်ကန်တော့ပါ၏ ဘုရား - ငြိမ်းငြိမ်းအိ၊ရာဇာဝင်းတင့်၊မေဆွိ၊သုမောင်",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ဖူးမျှော်ကန်တော့ပါ၏ ဘုရား - ငြိမ်းငြိမ်းအိ၊ရာဇာဝင်းတင့်၊မေဆွိ၊သုမောင်",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မင်္ဂလာဗြော - ဒေါ်မာမာအေး၊စန္ဒရား ထိပ်တင်ဝင်း ၊ရွာစားကျော် စိန်စတင်း",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မင်္ဂလာဗြော - ဒေါ်မာမာအေး၊စန္ဒရား ထိပ်တင်ဝင်း ၊ရွာစားကျော် စိန်စတင်း",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မင်္ဂလာဗြော - ဒေါ်မာမာအေး၊စန္ဒရား ထိပ်တင်ဝင်း ၊ရွာစားကျော် စိန်စတင်း",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မင်္ဂလာဗြော - ဒေါ်မာမာအေး၊စန္ဒရား ထိပ်တင်ဝင်း ၊ရွာစားကျော် စိန်စတင်း",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မင်္ဂလာဗြော - ဒေါ်မာမာအေး၊စန္ဒရား ထိပ်တင်ဝင်း ၊ရွာစားကျော် စိန်စတင်း",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မင်္ဂလာဗြော - ဒေါ်မာမာအေး၊စန္ဒရား ထိပ်တင်ဝင်း ၊ရွာစားကျော် စိန်စတင်း",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မင်္ဂလာဗြော - ဒေါ်မာမာအေး၊စန္ဒရား ထိပ်တင်ဝင်း ၊ရွာစားကျော် စိန်စတင်း",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ဂုဏ်တော်တစ်ထောင် - ဒေါ်တင်တင်မြ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ဂုဏ်တော်တစ်ထောင် - ဒေါ်တင်တင်မြ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ဂုဏ်တော်တစ်ထောင် - ဒေါ်တင်တင်မြ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ဂုဏ်တော်တစ်ထောင် - ဒေါ်တင်တင်မြ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ဂုဏ်တော်တစ်ထောင် - ဒေါ်တင်တင်မြ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ဂုဏ်တော်တစ်ထောင် - ဒေါ်တင်တင်မြ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ဂုဏ်တော်တစ်ထောင် - ဒေါ်တင်တင်မြ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ဂုဏ်တော်တစ်ထောင် - ဒေါ်တင်တင်မြ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ဂုဏ်တော်တစ်ထောင် - ဒေါ်တင်တင်မြ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ဂုဏ်တော်တစ်ထောင် - ဒေါ်တင်တင်မြ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မင်္ဂလာရှိသောတေးများ - ရာဇာဝင်းတင့်၊နီနီဝင်းရွှေ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မင်္ဂလာရှိသောတေးများ - ရာဇာဝင်းတင့်၊နီနီဝင်းရွှေ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မင်္ဂလာရှိသောတေးများ - ရာဇာဝင်းတင့်၊နီနီဝင်းရွှေ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မင်္ဂလာရှိသောတေးများ - ရာဇာဝင်းတင့်၊နီနီဝင်းရွှေ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မင်္ဂလာရှိသောတေးများ - ရာဇာဝင်းတင့်၊နီနီဝင်းရွှေ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မင်္ဂလာရှိသောတေးများ - ရာဇာဝင်းတင့်၊နီနီဝင်းရွှေ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မင်္ဂလာရှိသောတေးများ - ရာဇာဝင်းတင့်၊နီနီဝင်းရွှေ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မင်္ဂလာရှိသောတေးများ - ရာဇာဝင်းတင့်၊နီနီဝင်းရွှေ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မင်္ဂလာရှိသောတေးများ - ရာဇာဝင်းတင့်၊နီနီဝင်းရွှေ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မဟာမုနိ တုမရှိ - ရာဇာဝင်းတင့်၊ရန်အောင်၊ရဲကိုကို၊ရေနံ့သာမောင်ကျော်ကိုကိုမြတ်၊ တင်တင်မြ၊မိမိဝင်းမေ၊သီတာခိုင်၊နှင်းတင်ဇာမော်",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မဟာမုနိ တုမရှိ - ရာဇာဝင်းတင့်၊ရန်အောင်၊ရဲကိုကို၊ရေနံ့သာမောင်ကျော်ကိုကိုမြတ်၊ တင်တင်မြ၊မိမိဝင်းမေ၊သီတာခိုင်၊နှင်းတင်ဇာမော်",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မဟာမုနိ တုမရှိ - ရာဇာဝင်းတင့်၊ရန်အောင်၊ရဲကိုကို၊ရေနံ့သာမောင်ကျော်ကိုကိုမြတ်၊ တင်တင်မြ၊မိမိဝင်းမေ၊သီတာခိုင်၊နှင်းတင်ဇာမော်",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မဟာမုနိ တုမရှိ - ရာဇာဝင်းတင့်၊ရန်အောင်၊ရဲကိုကို၊ရေနံ့သာမောင်ကျော်ကိုကိုမြတ်၊ တင်တင်မြ၊မိမိဝင်းမေ၊သီတာခိုင်၊နှင်းတင်ဇာမော်",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မဟာမုနိ တုမရှိ - ရာဇာဝင်းတင့်၊ရန်အောင်၊ရဲကိုကို၊ရေနံ့သာမောင်ကျော်ကိုကိုမြတ်၊ တင်တင်မြ၊မိမိဝင်းမေ၊သီတာခိုင်၊နှင်းတင်ဇာမော်",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မဟာမုနိ တုမရှိ - ရာဇာဝင်းတင့်၊ရန်အောင်၊ရဲကိုကို၊ရေနံ့သာမောင်ကျော်ကိုကိုမြတ်၊ တင်တင်မြ၊မိမိဝင်းမေ၊သီတာခိုင်၊နှင်းတင်ဇာမော်",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မဟာမုနိ တုမရှိ - ရာဇာဝင်းတင့်၊ရန်အောင်၊ရဲကိုကို၊ရေနံ့သာမောင်ကျော်ကိုကိုမြတ်၊ တင်တင်မြ၊မိမိဝင်းမေ၊သီတာခိုင်၊နှင်းတင်ဇာမော်",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မဟာမုနိ တုမရှိ - ရာဇာဝင်းတင့်၊ရန်အောင်၊ရဲကိုကို၊ရေနံ့သာမောင်ကျော်ကိုကိုမြတ်၊ တင်တင်မြ၊မိမိဝင်းမေ၊သီတာခိုင်၊နှင်းတင်ဇာမော်",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မဟာမုနိ တုမရှိ - ရာဇာဝင်းတင့်၊ရန်အောင်၊ရဲကိုကို၊ရေနံ့သာမောင်ကျော်ကိုကိုမြတ်၊ တင်တင်မြ၊မိမိဝင်းမေ၊သီတာခိုင်၊နှင်းတင်ဇာမော်",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မဟာမုနိ တုမရှိ - ရာဇာဝင်းတင့်၊ရန်အောင်၊ရဲကိုကို၊ရေနံ့သာမောင်ကျော်ကိုကိုမြတ်၊ တင်တင်မြ၊မိမိဝင်းမေ၊သီတာခိုင်၊နှင်းတင်ဇာမော်",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ကထိန်ပွဲတော်လက်ရွေးစင်တေးသီချင်းများ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ကထိန်ပွဲတော်လက်ရွေးစင်တေးသီချင်းများ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ကထိန်ပွဲတော်လက်ရွေးစင်တေးသီချင်းများ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ကထိန်ပွဲတော်လက်ရွေးစင်တေးသီချင်းများ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ကထိန်ပွဲတော်လက်ရွေးစင်တေးသီချင်းများ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ကထိန်ပွဲတော်လက်ရွေးစင်တေးသီချင်းများ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ကထိန်ပွဲတော်လက်ရွေးစင်တေးသီချင်းများ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ကထိန်ပွဲတော်လက်ရွေးစင်တေးသီချင်းများ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ကထိန်ပွဲတော်လက်ရွေးစင်တေးသီချင်းများ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ကထိန်ပွဲတော်လက်ရွေးစင်တေးသီချင်းများ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ကထိန်ပွဲတော်လက်ရွေးစင်တေးသီချင်းများ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ကထိန်ပွဲတော်လက်ရွေးစင်တေးသီချင်းများ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ကထိန်ပွဲတော်လက်ရွေးစင်တေးသီချင်းများ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ကထိန်ပွဲတော်လက်ရွေးစင်တေးသီချင်းများ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ကထိန်ပွဲတော်လက်ရွေးစင်တေးသီချင်းများ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "ကထိန်ပွဲတော်လက်ရွေးစင်တေးသီချင်းများ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "နေ့စဉ်ချမ်းသာ တေးပတ္ထနာ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "နေ့စဉ်ချမ်းသာ တေးပတ္ထနာ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "နေ့စဉ်ချမ်းသာ တေးပတ္ထနာ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "နေ့စဉ်ချမ်းသာ တေးပတ္ထနာ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "နေ့စဉ်ချမ်းသာ တေးပတ္ထနာ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "နေ့စဉ်ချမ်းသာ တေးပတ္ထနာ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "နေ့စဉ်ချမ်းသာ တေးပတ္ထနာ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မဟာရန်ကုန် တန်ခိုးကြီးဘုရားစေတီပုထိုးများ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မဟာရန်ကုန် တန်ခိုးကြီးဘုရားစေတီပုထိုးများ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မဟာရန်ကုန် တန်ခိုးကြီးဘုရားစေတီပုထိုးများ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မဟာရန်ကုန် တန်ခိုးကြီးဘုရားစေတီပုထိုးများ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မဟာရန်ကုန် တန်ခိုးကြီးဘုရားစေတီပုထိုးများ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မဟာရန်ကုန် တန်ခိုးကြီးဘုရားစေတီပုထိုးများ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မဟာရန်ကုန် တန်ခိုးကြီးဘုရားစေတီပုထိုးများ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+			{
+                title: "ဗုဒ္ဓမေတ္တာပန်း (သီချင်းအမည်)",
+                artist: "အဆိုတော်အမည်",
+                category: "မဟာရန်ကုန် တန်ခိုးကြီးဘုရားစေတီပုထိုးများ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            },
+            {
+                title: "ရွှေလာဘ်တံခါးကြီးဖွင့်ပါဦး",
+                artist: "အဆိုတော်အမည်",
+                category: "မဟာရန်ကုန် တန်ခိုးကြီးဘုရားစေတီပုထိုးများ",
+                url: "https://your-supabase-link.mp3",
+                lyrics: "သီချင်းစာသား..."
+            }
+        ];
+
+
+        let currentSongIndex = 0;
+        let currentCategory = 'အားလုံး';
+        let isLooping = false;
+
+        const audio = document.getElementById('audioPlayer');
+        const songListEl = document.getElementById('songList');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const nowPlayingEl = document.getElementById('nowPlaying');
+        const nowArtistEl = document.getElementById('nowArtist');
+        const progressBar = document.getElementById('progressBar');
+        const currentTimeEl = document.getElementById('currentTime');
+        const durationEl = document.getElementById('duration');
+        const lyricsBox = document.getElementById('lyricsBox');
+        const lyricsText = document.getElementById('lyricsText');
+        const lyricsToggleBtn = document.getElementById('lyricsToggleBtn');
+        const loopBtn = document.getElementById('loopBtn');
+
+                function selectCategoryDropdown() {
+            currentCategory = document.getElementById('categorySelect').value;
+            applyFilters();
+        }
+
+
+        function applyFilters() {
+            const keyword = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = songs.filter(song => {
+                const matchesCategory = (currentCategory === 'အားလုံး') || (song.category === currentCategory);
+                const matchesSearch = song.title.toLowerCase().includes(keyword) || song.artist.toLowerCase().includes(keyword);
+                return matchesCategory && matchesSearch;
+            });
+            renderSongList(filtered);
+        }
+
+        function renderSongList(listToRender = songs) {
+            songListEl.innerHTML = '';
+            listToRender.forEach((song) => {
+                const originalIndex = songs.indexOf(song);
+                const isActive = originalIndex === currentSongIndex && audio.src !== '';
+
+                const li = document.createElement('li');
+                li.className = 'song-item' + (isActive ? ' active' : '');
+
+                const clickableDiv = document.createElement('div');
+                clickableDiv.className = 'song-clickable';
+                clickableDiv.innerHTML =
+                    '<div class="song-icon">' + (isActive && !audio.paused ? '🔊' : '🪷') + '</div>' +
+                    '<div class="song-info">' +
+                        '<h4>' + song.title + '</h4>' +
+                        '<p>' + song.artist + ' • ' + song.category + '</p>' +
+                    '</div>';
+                clickableDiv.onclick = () => loadAndPlaySong(originalIndex);
+
+                const dlBtn = document.createElement('button');
+                dlBtn.className = 'download-btn';
+                dlBtn.title = 'Offline နားဆင်ရန် Download ဆွဲပါ';
+                dlBtn.innerText = '⬇';
+                dlBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    downloadSong(song.url, song.title);
+                };
+
+                li.appendChild(clickableDiv);
+                li.appendChild(dlBtn);
+                songListEl.appendChild(li);
+            });
+        }
+
+        async function downloadSong(url, title) {
+            try {
+                alert('"' + title + '" ကို စတင် Download ဆွဲနေပါသည်...');
+                const response = await fetch(url);
+                const blob = await response.blob();
+                const blobUrl = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = blobUrl;
+                a.download = title + '.mp3';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(blobUrl);
+            } catch (error) {
+                window.open(url, '_blank');
+            }
+        }
+
+        function loadAndPlaySong(index) {
+            currentSongIndex = index;
+            const song = songs[index];
+            audio.src = song.url;
+            nowPlayingEl.innerText = song.title;
+            nowArtistEl.innerText = song.artist + ' (' + song.category + ')';
+            lyricsText.innerText = song.lyrics;
+            audio.play();
+            playPauseBtn.innerText = '⏸';
+            applyFilters();
+        }
+
+        function togglePlay() {
+            if (!audio.src) { loadAndPlaySong(0); return; }
+            if (audio.paused) { audio.play(); playPauseBtn.innerText = '⏸'; }
+            else { audio.pause(); playPauseBtn.innerText = '▶'; }
+            applyFilters();
+        }
+
+        function nextSong() { currentSongIndex = (currentSongIndex + 1) % songs.length; loadAndPlaySong(currentSongIndex); }
+        function prevSong() { currentSongIndex = (currentSongIndex - 1 + songs.length) % songs.length; loadAndPlaySong(currentSongIndex); }
+        function toggleLoop() { isLooping = !isLooping; audio.loop = isLooping; loopBtn.classList.toggle('active', isLooping); }
+        function toggleLyrics() {
+            lyricsBox.classList.toggle('show');
+            lyricsToggleBtn.classList.toggle('active');
+            if (lyricsBox.classList.contains('show')) { lyricsBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+        }
+
+        audio.addEventListener('timeupdate', () => {
+            if (audio.duration) {
+                progressBar.value = (audio.currentTime / audio.duration) * 100;
+                currentTimeEl.innerText = formatTime(audio.currentTime);
+                durationEl.innerText = formatTime(audio.duration);
+            }
+        });
+        progressBar.addEventListener('input', () => { if (audio.duration) { audio.currentTime = (progressBar.value / 100) * audio.duration; } });
+        audio.addEventListener('ended', () => { if (!isLooping) { nextSong(); } });
+        function formatTime(s) { const m = Math.floor(s / 60); const sc = Math.floor(s % 60); return m + ':' + (sc < 10 ? '0' : '') + sc; }
+
+        renderSongList();
+    </script>
+</body>
+</html>
