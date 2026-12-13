@@ -79,7 +79,22 @@
 
         .lyrics-btn { font-size: 0.78rem; background-color: var(--bg-cream); border: 1px solid var(--border-soft); color: var(--brown-dark); border-radius: 18px; padding: 7px 11px; cursor: pointer; flex-shrink: 0; }
         .lyrics-btn.active { background-color: var(--gold-light); border-color: var(--primary-gold); color: var(--primary-gold); font-weight: bold; }
-    </style>
+		        /* Downloaded Badge & Button */
+        .download-btn.downloaded { background-color: #e6f4ea; border-color: #34a853; color: #1e8e3e; font-weight: bold; }
+        .offline-tag { display: inline-block; background: #e6f4ea; color: #1e8e3e; font-size: 0.7rem; padding: 1px 6px; border-radius: 6px; margin-left: 5px; border: 1px solid #ceead6; }
+
+        /* Confirmation Dialog Modal */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(74, 59, 44, 0.5); backdrop-filter: blur(2px); z-index: 60; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .modal-overlay.show { display: flex; }
+        .modal-box { background: var(--card-white); border: 1.5px solid var(--primary-gold); border-radius: 18px; padding: 22px 18px; max-width: 340px; width: 100%; text-align: center; box-shadow: 0 8px 25px rgba(0,0,0,0.2); }
+        .modal-icon { font-size: 2rem; margin-bottom: 8px; }
+        .modal-title { font-size: 1.05rem; font-weight: bold; color: var(--brown-dark); margin-bottom: 6px; }
+        .modal-desc { font-size: 0.88rem; color: var(--brown-soft); margin-bottom: 18px; line-height: 1.5; }
+        .modal-actions { display: flex; gap: 10px; justify-content: center; }
+        .modal-btn { flex: 1; padding: 10px; border-radius: 12px; font-size: 0.9rem; font-weight: bold; cursor: pointer; border: none; }
+        .modal-cancel { background: var(--bg-cream); color: var(--brown-dark); border: 1px solid var(--border-soft); }
+        .modal-confirm { background: linear-gradient(135deg, #c59b48, #9e7326); color: #ffffff; }
+	</style>
 </head>
 <body>
         <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
@@ -134,6 +149,18 @@
     </div>
 
     <audio id="audioPlayer"></audio>
+	    <!-- Download Confirmation Modal -->
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal-box">
+            <div class="modal-icon" id="modalIcon">📥</div>
+            <div class="modal-title" id="modalTitle">Offline သိမ်းဆည်းမည်လား?</div>
+            <div class="modal-desc" id="modalDesc">သီချင်းအမည်</div>
+            <div class="modal-actions">
+                <button class="modal-btn modal-cancel" onclick="closeModal()">မလုပ်တော့ပါ</button>
+                <button class="modal-btn modal-confirm" id="modalConfirmBtn">ဒေါင်းမည်</button>
+            </div>
+        </div>
+    </div>
 
     <script>
         // သီချင်းစာရင်း (သင်၏ Supabase MP3 Link များနှင့် အမျိုးအစားများကို ဤနေရာတွင် ထည့်သွင်းပါ)
@@ -1735,10 +1762,9 @@
                 lyrics: "သီချင်းစာသား..."
             }
         ];
-
-
-                const categories = [
+        const categories = [
             "အားလုံး",
+            "📥 ဒေါင်းလော့ဆွဲထားသော သီချင်းများ",
             "ဗုဒ္ဓမေတ္တာပန်း",
             "ကြည်နူးဖွယ် နံနက်ခင်းအဖွင့်",
             "ငါးမျိုး သမ္ဗုဒ္ဓေ",
@@ -1768,6 +1794,8 @@
         let currentSongIndex = 0;
         let currentCategory = 'အားလုံး';
         let repeatMode = 'all';
+        let downloadedMap = {}; // App ထဲတွင် ဒေါင်းပြီးသားဖိုင်များ မှတ်ထားရန်
+        let downloadingUrls = {}; // လက်ရှိ ဒေါင်းနေဆဲ ဖိုင်များ
 
         const audio = document.getElementById('audioPlayer');
         const songListEl = document.getElementById('songList');
@@ -1783,7 +1811,99 @@
         const repeatModeBtn = document.getElementById('repeatModeBtn');
         const repeatBadge = document.getElementById('repeatBadge');
 
-                function renderDrawer() {
+        // IndexedDB (App Internal Offline Storage) ချိတ်ဆက်ခြင်း
+        let db;
+        const dbReq = indexedDB.open('DhammaSongsOfflineDB', 1);
+        dbReq.onupgradeneeded = (e) => {
+            db = e.target.result;
+            if (!db.objectStoreNames.contains('offline_songs')) {
+                db.createObjectStore('offline_songs', { keyPath: 'url' });
+            }
+        };
+        dbReq.onsuccess = (e) => {
+            db = e.target.result;
+            loadDownloadedSongsFromDB();
+        };
+
+        function loadDownloadedSongsFromDB() {
+            if (!db) return;
+            const tx = db.transaction('offline_songs', 'readonly');
+            const store = tx.objectStore('offline_songs');
+            const req = store.getAll();
+            req.onsuccess = () => {
+                downloadedMap = {};
+                req.result.forEach(item => {
+                    downloadedMap[item.url] = URL.createObjectURL(item.blob);
+                });
+                applyFilters();
+            };
+        }
+
+        function saveSongToDB(url, title, blob) {
+            const tx = db.transaction('offline_songs', 'readwrite');
+            tx.objectStore('offline_songs').put({ url, title, blob });
+            tx.oncomplete = () => {
+                downloadedMap[url] = URL.createObjectURL(blob);
+                delete downloadingUrls[url];
+                applyFilters();
+            };
+        }
+
+        function deleteSongFromDB(url) {
+            const tx = db.transaction('offline_songs', 'readwrite');
+            tx.objectStore('offline_songs').delete(url);
+            tx.oncomplete = () => {
+                if (downloadedMap[url]) {
+                    URL.revokeObjectURL(downloadedMap[url]);
+                    delete downloadedMap[url];
+                }
+                applyFilters();
+            };
+        }
+
+        // Confirmation Modal Functions
+        function openDownloadModal(song) {
+            const modal = document.getElementById('confirmModal');
+            const isDownloaded = !!downloadedMap[song.url];
+            document.getElementById('modalIcon').innerText = isDownloaded ? '🗑️' : '📥';
+            document.getElementById('modalTitle').innerText = isDownloaded ? 'Offline ဖိုင် ဖျက်မည်လား?' : 'Offline သိမ်းဆည်းမည်လား?';
+            document.getElementById('modalDesc').innerText = isDownloaded
+                ? '"' + song.title + '" ကို App ထဲမှ ပြန်ဖျက်မည်လား?'
+                : '"' + song.title + '" ကို အင်တာနက်မလိုဘဲ နားဆင်နိုင်ရန် App ထဲသို့ Download ဆွဲမည်လား?';
+            
+            const confirmBtn = document.getElementById('modalConfirmBtn');
+            confirmBtn.innerText = isDownloaded ? 'ဖျက်မည်' : 'ဒေါင်းမည်';
+            confirmBtn.onclick = () => {
+                closeModal();
+                if (isDownloaded) {
+                    deleteSongFromDB(song.url);
+                } else {
+                    startDownload(song);
+                }
+            };
+            modal.classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('confirmModal').classList.remove('show');
+        }
+
+        async function startDownload(song) {
+            if (downloadingUrls[song.url]) return;
+            downloadingUrls[song.url] = true;
+            applyFilters();
+            try {
+                const response = await fetch(song.url);
+                const blob = await response.blob();
+                saveSongToDB(song.url, song.title, blob);
+            } catch (error) {
+                delete downloadingUrls[song.url];
+                applyFilters();
+                alert('Download ဆွဲရာတွင် အင်တာနက်ချိတ်ဆက်မှု အခက်အခဲရှိနေပါသည်။');
+            }
+        }
+
+        function renderDrawer() {
             const drawerList = document.getElementById('drawerList');
             drawerList.innerHTML = '';
             categories.forEach(cat => {
@@ -1791,10 +1911,11 @@
                 const isSelected = cat === currentCategory;
                 li.className = 'drawer-item' + (isSelected ? ' active' : '');
                 const label = cat === 'အားလုံး' ? 'အမျိုးအစား အားလုံး (All)' : cat;
-                li.innerHTML = '<span class="drawer-dot">' + (isSelected ? '✓' : '🪷') + '</span><span>' + label + '</span>';
+                const dotIcon = isSelected ? '✓' : (cat.startsWith('📥') ? '📥' : '🪷');
+                li.innerHTML = '<span class="drawer-dot">' + dotIcon + '</span><span>' + label + '</span>';
                 li.onclick = () => {
                     currentCategory = cat;
-                    document.getElementById('activeCatBadge').innerText = '📂 ' + label;
+                    document.getElementById('activeCatBadge').innerText = (cat.startsWith('📥') ? '' : '📂 ') + label;
                     renderDrawer();
                     applyFilters();
                     closeDrawer();
@@ -1816,7 +1937,14 @@
         function applyFilters() {
             const keyword = document.getElementById('searchInput').value.toLowerCase();
             const filtered = songs.filter(song => {
-                const matchesCategory = (currentCategory === 'အားလုံး') || (song.category === currentCategory);
+                let matchesCategory = false;
+                if (currentCategory === 'အားလုံး') {
+                    matchesCategory = true;
+                } else if (currentCategory === '📥 ဒေါင်းလော့ဆွဲထားသော သီချင်းများ') {
+                    matchesCategory = !!downloadedMap[song.url];
+                } else {
+                    matchesCategory = (song.category === currentCategory);
+                }
                 const matchesSearch = song.title.toLowerCase().includes(keyword) || song.artist.toLowerCase().includes(keyword);
                 return matchesCategory && matchesSearch;
             });
@@ -1825,29 +1953,35 @@
 
         function renderSongList(listToRender = songs) {
             songListEl.innerHTML = '';
+            if (listToRender.length === 0) {
+                songListEl.innerHTML = '<li style="text-align:center; padding:30px 15px; color:var(--brown-soft); font-size:0.9rem;">သီချင်းစာရင်း မရှိသေးပါ</li>';
+                return;
+            }
             listToRender.forEach((song) => {
                 const originalIndex = songs.indexOf(song);
                 const isActive = originalIndex === currentSongIndex && audio.src !== '';
+                const isDownloaded = !!downloadedMap[song.url];
+                const isDownloading = !!downloadingUrls[song.url];
 
                 const li = document.createElement('li');
                 li.className = 'song-item' + (isActive ? ' active' : '');
 
                 const clickableDiv = document.createElement('div');
                 clickableDiv.className = 'song-clickable';
+                const offlineBadge = isDownloaded ? '<span class="offline-tag">Offline</span>' : '';
                 clickableDiv.innerHTML =
                     '<div class="song-icon">' + (isActive && !audio.paused ? '🔊' : '🪷') + '</div>' +
                     '<div class="song-info">' +
                         '<h4>' + song.title + '</h4>' +
-                        '<p>' + song.artist + ' • ' + song.category + '</p>' +
+                        '<p>' + song.artist + offlineBadge + '</p>' +
                     '</div>';
                 clickableDiv.onclick = () => loadAndPlaySong(originalIndex);
-
-                const dlBtn = document.createElement('button');
-                dlBtn.className = 'download-btn';
-                dlBtn.innerText = '⬇';
+				                const dlBtn = document.createElement('button');
+                dlBtn.className = 'download-btn' + (isDownloaded ? ' downloaded' : '');
+                dlBtn.innerText = isDownloading ? '⏳' : (isDownloaded ? '✓' : '⬇');
                 dlBtn.onclick = (e) => {
                     e.stopPropagation();
-                    downloadSong(song.url, song.title);
+                    if (!isDownloading) openDownloadModal(song);
                 };
 
                 li.appendChild(clickableDiv);
@@ -1856,30 +1990,12 @@
             });
         }
 
-        async function downloadSong(url, title) {
-            try {
-                alert('"' + title + '" ကို စတင် Download ဆွဲနေပါသည်...');
-                const response = await fetch(url);
-                const blob = await response.blob();
-                const blobUrl = window.URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = blobUrl;
-                a.download = title + '.mp3';
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                window.URL.revokeObjectURL(blobUrl);
-            } catch (error) {
-                window.open(url, '_blank');
-            }
-        }
-
         function loadAndPlaySong(index) {
             currentSongIndex = index;
             const song = songs[index];
-            audio.src = song.url;
+            audio.src = downloadedMap[song.url] ? downloadedMap[song.url] : song.url;
             nowPlayingEl.innerText = song.title;
-            nowArtistEl.innerText = song.artist + ' (' + song.category + ')';
+            nowArtistEl.innerText = song.artist + (downloadedMap[song.url] ? ' • Offline' : ' (' + song.category + ')');
             lyricsText.innerText = song.lyrics;
             audio.play();
             playPauseBtn.innerText = '⏸';
@@ -1947,6 +2063,10 @@
 
         renderDrawer();
         renderSongList();
+    </script>
+</body>
+</html>
+
     </script>
 </body>
 </html>
