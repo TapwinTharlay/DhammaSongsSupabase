@@ -122,14 +122,13 @@
             pointer-events: none;
             z-index: 1;
         }
-                 #lyricsText {
+                #lyricsText {
             position: relative;
             z-index: 2;
             overflow-y: auto;
             flex: 1;
             text-align: center;
-            padding: 52vh 8px;
-            scroll-behavior: auto;
+            padding: 0 8px;
             -webkit-overflow-scrolling: touch;
             scrollbar-width: none;
         }
@@ -2156,7 +2155,20 @@
             });
         }
 
-                function renderLyricsLines(rawLyrics) {
+                let smoothScrollAnimId = null;
+
+        function adjustLyricsPadding() {
+            const boxHeight = lyricsText.clientHeight;
+            const lineEls = lyricsText.querySelectorAll('.lyric-line');
+            if (boxHeight > 0 && lineEls.length > 0) {
+                const firstH = lineEls[0].offsetHeight || 38;
+                const lastH = lineEls[lineEls.length - 1].offsetHeight || 38;
+                lyricsText.style.paddingTop = Math.max(0, (boxHeight / 2) - (firstH / 2)) + 'px';
+                lyricsText.style.paddingBottom = Math.max(0, (boxHeight / 2) - (lastH / 2)) + 'px';
+            }
+        }
+
+        function renderLyricsLines(rawLyrics) {
             lyricsText.innerHTML = '';
             const lines = (rawLyrics || 'သီချင်းစာသား မရှိသေးပါ').split('\n');
             lines.forEach((line, idx) => {
@@ -2165,18 +2177,10 @@
                 div.innerText = line.trim() === '' ? '• • •' : line;
                 lyricsText.appendChild(div);
             });
-            resetLyricsToCenter();
-        }
-
-        function resetLyricsToCenter() {
             requestAnimationFrame(() => {
-                const firstLine = lyricsText.querySelector('.lyric-line');
-                if (firstLine && lyricsText.clientHeight > 0) {
-                    const boxCenter = lyricsText.clientHeight / 2;
-                    const lineCenter = firstLine.offsetTop + (firstLine.offsetHeight / 2);
-                    lyricsText.scrollTop = Math.max(0, lineCenter - boxCenter);
-                    highlightCenterLyricLine();
-                }
+                adjustLyricsPadding();
+                lyricsText.scrollTop = 0;
+                highlightCenterLyricLine();
             });
         }
 
@@ -2209,6 +2213,27 @@
             scrollResumeTimer = setTimeout(() => { isUserScrollingLyrics = false; }, 3500);
         });
 
+        function smoothLyricsLoop() {
+            if (lyricsBox.classList.contains('show') && !audio.paused && !isUserScrollingLyrics && audio.duration) {
+                const song = songs[currentSongIndex];
+                const introDelay = (song && typeof song.intro === 'number') ? song.intro : 20;
+                const outroBuffer = 8;
+                const maxScroll = lyricsText.scrollHeight - lyricsText.clientHeight;
+
+                if (maxScroll > 0) {
+                    if (audio.currentTime <= introDelay) {
+                        lyricsText.scrollTop = 0;
+                    } else {
+                        const singingDuration = Math.max(10, audio.duration - introDelay - outroBuffer);
+                        const singingProgress = Math.min(1, Math.max(0, (audio.currentTime - introDelay) / singingDuration));
+                        lyricsText.scrollTop = maxScroll * singingProgress;
+                    }
+                    highlightCenterLyricLine();
+                }
+            }
+            smoothScrollAnimId = requestAnimationFrame(smoothLyricsLoop);
+        }
+
         function loadAndPlaySong(index) {
             document.querySelector('.player-bar').classList.remove('hidden');
             document.getElementById('searchInput').blur();
@@ -2225,7 +2250,6 @@
             playPauseBtn.innerText = '⏸';
             applyFilters();
         }
-
 
         function togglePlay() {
             if (!audio.src) { loadAndPlaySong(0); return; }
@@ -2262,17 +2286,19 @@
             }
         }
 
-                function toggleLyrics() {
+                    function toggleLyrics() {
             lyricsBox.classList.toggle('show');
             lyricsToggleBtn.classList.toggle('active');
             if (lyricsBox.classList.contains('show')) {
-                const song = songs[currentSongIndex];
-                const introDelay = (song && typeof song.intro === 'number') ? song.intro : 20;
-                if (audio.currentTime <= introDelay) {
-                    resetLyricsToCenter();
-                } else {
-                    requestAnimationFrame(highlightCenterLyricLine);
-                }
+                requestAnimationFrame(() => {
+                    adjustLyricsPadding();
+                    const song = songs[currentSongIndex];
+                    const introDelay = (song && typeof song.intro === 'number') ? song.intro : 20;
+                    if (audio.currentTime <= introDelay) {
+                        lyricsText.scrollTop = 0;
+                    }
+                    highlightCenterLyricLine();
+                });
             }
         }
 
@@ -2282,33 +2308,12 @@
                 progressBar.value = progress * 100;
                 currentTimeEl.innerText = formatTime(audio.currentTime);
                 durationEl.innerText = formatTime(audio.duration);
-
-                if (lyricsBox.classList.contains('show') && !audio.paused && !isUserScrollingLyrics) {
-                    const song = songs[currentSongIndex];
-                    const introDelay = (song && typeof song.intro === 'number') ? song.intro : 20;
-                    const outroBuffer = 8;
-
-                    const lineEls = lyricsText.querySelectorAll('.lyric-line');
-                    if (lineEls.length > 0 && lyricsText.clientHeight > 0) {
-                        const boxCenter = lyricsText.clientHeight / 2;
-                        const firstLine = lineEls[0];
-                        const lastLine = lineEls[lineEls.length - 1];
-
-                        const startScroll = Math.max(0, (firstLine.offsetTop + firstLine.offsetHeight / 2) - boxCenter);
-                        const endScroll = Math.max(startScroll, (lastLine.offsetTop + lastLine.offsetHeight / 2) - boxCenter);
-
-                        if (audio.currentTime <= introDelay) {
-                            lyricsText.scrollTop = startScroll;
-                        } else {
-                            const singingDuration = Math.max(10, audio.duration - introDelay - outroBuffer);
-                            const singingProgress = Math.min(1, Math.max(0, (audio.currentTime - introDelay) / singingDuration));
-                            lyricsText.scrollTop = startScroll + ((endScroll - startScroll) * singingProgress);
-                        }
-                        highlightCenterLyricLine();
-                    }
-                }
             }
         });
+
+        if (!smoothScrollAnimId) {
+            smoothScrollAnimId = requestAnimationFrame(smoothLyricsLoop);
+        }
 
         progressBar.addEventListener('input', () => {
             if (audio.duration) audio.currentTime = (progressBar.value / 100) * audio.duration;
