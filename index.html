@@ -2735,8 +2735,51 @@ B.A(Hons;),M.A(Buddhism)
             }
         }
 
-        function nextSong() { currentSongIndex = (currentSongIndex + 1) % songs.length; loadAndPlaySong(currentSongIndex); }
-        function prevSong() { currentSongIndex = (currentSongIndex - 1 + songs.length) % songs.length; loadAndPlaySong(currentSongIndex); }
+                function getCurrentPlaylist() {
+            const keyword = document.getElementById('searchInput').value.toLowerCase();
+            return songs.filter(song => {
+                let matchesCategory = false;
+                if (currentCategory === 'အားလုံး') {
+                    matchesCategory = true;
+                } else if (currentCategory === '📥 ဒေါင်းလော့ဆွဲထားသော သီချင်းများ') {
+                    matchesCategory = !!downloadedMap[song.url];
+                } else if (currentCategory === '❤️ နှစ်သက်ရာ သီချင်းများ') {
+                    matchesCategory = favoriteUrls.includes(song.url);
+                } else {
+                    matchesCategory = (song.category === currentCategory);
+                }
+                const matchesSearch = song.title.toLowerCase().includes(keyword) || song.artist.toLowerCase().includes(keyword);
+                return matchesCategory && matchesSearch;
+            });
+        }
+
+        function nextSong() {
+            const playlist = getCurrentPlaylist();
+            if (playlist.length === 0) return;
+            const currentSong = songs[currentSongIndex];
+            const posInPlaylist = playlist.indexOf(currentSong);
+
+            if (posInPlaylist === -1) {
+                loadAndPlaySong(songs.indexOf(playlist[0]));
+            } else {
+                const nextPos = (posInPlaylist + 1) % playlist.length;
+                loadAndPlaySong(songs.indexOf(playlist[nextPos]));
+            }
+        }
+
+        function prevSong() {
+            const playlist = getCurrentPlaylist();
+            if (playlist.length === 0) return;
+            const currentSong = songs[currentSongIndex];
+            const posInPlaylist = playlist.indexOf(currentSong);
+
+            if (posInPlaylist === -1) {
+                loadAndPlaySong(songs.indexOf(playlist[0]));
+            } else {
+                const prevPos = (posInPlaylist - 1 + playlist.length) % playlist.length;
+                loadAndPlaySong(songs.indexOf(playlist[prevPos]));
+            }
+        }
 
         function cycleRepeatMode() {
             if (repeatMode === 'all') {
@@ -2757,7 +2800,7 @@ B.A(Hons;),M.A(Buddhism)
             }
         }
 
-                    function toggleLyrics() {
+        function toggleLyrics() {
             lyricsBox.classList.toggle('show');
             lyricsToggleBtn.classList.toggle('active');
             if (lyricsBox.classList.contains('show')) {
@@ -2790,11 +2833,20 @@ B.A(Hons;),M.A(Buddhism)
             if (audio.duration) audio.currentTime = (progressBar.value / 100) * audio.duration;
         });
 
-        audio.addEventListener('ended', () => {
-            if (repeatMode === 'all') nextSong();
-            else if (repeatMode === 'off') {
-                if (currentSongIndex < songs.length - 1) nextSong();
-                else playPauseBtn.innerText = '▶';
+                audio.addEventListener('ended', () => {
+            if (repeatMode === 'all') {
+                nextSong();
+            } else if (repeatMode === 'off') {
+                const playlist = getCurrentPlaylist();
+                const currentSong = songs[currentSongIndex];
+                const posInPlaylist = playlist.indexOf(currentSong);
+
+                if (posInPlaylist !== -1 && posInPlaylist < playlist.length - 1) {
+                    nextSong();
+                } else {
+                    playPauseBtn.innerText = '▶';
+                    applyFilters();
+                }
             }
         });
 
