@@ -201,6 +201,69 @@
             padding-top: 30px;
             padding-bottom: 120px;
         }
+        /* Timestamp Recorder Tools */
+        .sync-tool-btn {
+			display: none; /* အများသုံး မျှဝေချိန်တွင် အချိန်မှတ်ခလုတ်ကို ဖျောက်ထားရန် */
+            background: var(--gold-light);
+            border: 1px solid var(--primary-gold);
+            color: var(--primary-gold);
+            border-radius: 14px;
+            padding: 4px 10px;
+            font-size: 0.78rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-right: 6px;
+        }
+        .sync-tool-btn.active {
+            background: var(--primary-gold);
+            color: #ffffff;
+        }
+        .sync-recorder-bar {
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            padding-top: 10px;
+            margin-top: 8px;
+            border-top: 1px dashed var(--border-soft);
+            flex-shrink: 0;
+        }
+        .sync-recorder-bar.show {
+            display: flex;
+        }
+        .stamp-btn {
+            background: linear-gradient(135deg, #c59b48, #9e7326);
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 0.92rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 3px 8px rgba(181, 137, 56, 0.3);
+        }
+        .stamp-btn:active {
+            transform: scale(0.97);
+        }
+        .sync-sub-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .sync-sub-btn {
+            flex: 1;
+            background: var(--bg-cream);
+            border: 1px solid var(--border-soft);
+            color: var(--brown-dark);
+            border-radius: 10px;
+            padding: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+        .sync-copy-btn {
+            background: #e6f4ea;
+            border-color: #34a853;
+            color: #1e8e3e;
+            font-weight: bold;
+        }
 
 	</style>
 </head>
@@ -228,14 +291,25 @@
 
         <ul class="song-list" id="songList"></ul>
 
-                        <div class="lyrics-box" id="lyricsBox">
+                <div class="lyrics-box" id="lyricsBox">
             <div class="lyrics-header">
                 <span class="lyrics-title">📜 သီချင်းစာသား</span>
-                <button class="close-lyrics-btn" onclick="toggleLyrics()">ပိတ်ရန် ✕</button>
+                <div>
+                    <button class="sync-tool-btn" id="syncModeBtn" onclick="toggleSyncRecorder()">⏱ အချိန်မှတ်</button>
+                    <button class="close-lyrics-btn" onclick="toggleLyrics()">ပိတ်ရန် ✕</button>
+                </div>
             </div>
             <div class="lyrics-viewport">
                 <div class="lyrics-focus-frame"></div>
                 <div id="lyricsText">သီချင်းတစ်ပုဒ်ကို ရွေးချယ်ပါ...</div>
+            </div>
+            <!-- Timestamp မှတ်သားရန် အကွက် -->
+            <div class="sync-recorder-bar" id="syncRecorderBar">
+                <button class="stamp-btn" id="stampActionBtn" onclick="stampCurrentLineTime()">⏱ မှတ်မည် (စာကြောင်း 1)</button>
+                <div class="sync-sub-actions">
+                    <button class="sync-sub-btn" onclick="resetRecordedStamps()">🔄 ပြန်စရန်</button>
+                    <button class="sync-sub-btn sync-copy-btn" onclick="copyStampedLyrics()">📋 Copy ကူးရန်</button>
+                </div>
             </div>
         </div>
 
@@ -480,58 +554,58 @@
                 category: "အနန္တဝေနေယျမေတ္တာပို့",
 				intro: 17,
                 url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/ANanTaVeNeYaMettaPoe/KaungKyoeLoYarSanDaPyaeParSay-NiNiWinShwe.mp3",
-  lyrics: `ဘေးရန်ခပ်သိမ်း ကင်းငြိမ်းကြပါစေ
-ကြောင့်ကြခပ်သိမ်း ကင်းငြိမ်းကြပါစေ
-သောကခပ်သိမ်း ကင်းငြိမ်းကြစေ
-ကာယစိတ္တ နှစ်ဖြာ လန်းဆန်းကာ ကြည်လင်စေ
-ကျန်းမာကြစေ ချမ်းသာကြစေ
-ဝမ်းသာကြစေ လန်းဖြာလို့မသွေ
-အဝေရာ ဟောန္တု တောင်းဆုပဏာခြွေ
-ပဒုမ္မာရွှေကြာပန်း လန်းဆန်းလန်းဆန်းကြပါစေ
-
-ပို့သသော မေတ္တာ ရကြပါစေ
-အန္တရာယ်ခပ်သိမ်း ကင်းငြိမ်းနိုင်ပါစေ
-စိတ်သွားတိုင်း ကိုယ်ပါ လိုရာဆန္ဒ ပြည့်ဝကြလို့မသွေ
-ပို့သသော မေတ္တာ ရကြပါစေ
-အန္တရာယ်ခပ်သိမ်း ကင်းငြိမ်းနိုင်ပါစေ
-စိတ်သွားတိုင်း ကိုယ်ပါ လိုရာဆန္ဒ ပြည့်ဝကြလို့မသွေ
-
-မကြောင့်ကြ မတောင့်တဘဲ နေနိုင်ကြပါစေ
-လှူဒါန်းပေးကမ်းခြင်းတွေ ပြုနိုင်ကြစေ
-ကောင်းကျိုးလိုရာဆန္ဒ ထာဝရ ပြည့်စုံကြပါစေ
-
-လောဘ ဒေါသ မောဟမီးတွေ ငြိမ်းအေးပါစေ
-သုံးဆယ့်တစ်ဘုံ ဝေနေယျအပေါင်း သုခချမ်းသာ ပြည့်စုံကြစေ
-ခလုတ်မထိ ဆူးမငြိ ဘေးကင်းနိုင်ကြစေ
-ဪ... လောဘ ဒေါသ မောဟမီးတွေ ငြိမ်းအေးပါစေ
-သုံးဆယ့်တစ်ဘုံ ဝေနေယျအပေါင်း သုခချမ်းသာ ပြည့်စုံကြစေ
-ခလုတ်မထိ ဆူးမငြိ ဘေးကင်းနိုင်ကြစေ
-
-ဗြဟ္မစိုရ်မေတ္တာပွားကာ သစ္စာတရားတွေ ခိုင်မြဲစေ
-တစ်ဦးအပေါ် တစ်ဦး ခွင့်လွှတ်ခြင်းနဲ့ သည်းခံကာလေ
-ကောင်းကျိုးလိုရာဆန္ဒ ထာဝရ ပြည့်စုံကြပါစေ
-
-လောဘ ဒေါသ မောဟမီးတွေ ငြိမ်းအေးပါစေ
-သုံးဆယ့်တစ်ဘုံ ဝေနေယျအပေါင်း သုခချမ်းသာ ပြည့်စုံကြစေ
-ခလုတ်မထိ ဆူးမငြိ ဘေးကင်းနိုင်ကြစေ
-ဪ... လောဘ ဒေါသ မောဟမီးတွေ ငြိမ်းအေးပါစေ
-သုံးဆယ့်တစ်ဘုံ ဝေနေယျအပေါင်း သုခချမ်းသာ ပြည့်စုံကြစေ
-ခလုတ်မထိ ဆူးမငြိ ဘေးကင်းနိုင်ကြစေ
-
-ဗြဟ္မစိုရ်မေတ္တာပွားကာ သစ္စာတရားတွေ ခိုင်မြဲစေ
-တစ်ဦးအပေါ် တစ်ဦး ခွင့်လွှတ်ခြင်းနဲ့ သည်းခံကာလေ
-ကောင်းကျိုးလိုရာဆန္ဒ ထာဝရ ပြည့်စုံကြပါစေ
-
-ပို့သသော မေတ္တာ ရကြပါစေ
-အန္တရာယ်ခပ်သိမ်း ကင်းငြိမ်းနိုင်ပါစေ
-စိတ်သွားတိုင်း ကိုယ်ပါ လိုရာဆန္ဒ ပြည့်ဝကြလို့မသွေ
-ဪ... ပို့သသော မေတ္တာ ရကြပါစေ
-အန္တရာယ်ခပ်သိမ်း ကင်းငြိမ်းနိုင်ပါစေ
-စိတ်သွားတိုင်း ကိုယ်ပါ လိုရာဆန္ဒ ပြည့်ဝကြလို့မသွေ
-
-မကြောင့်ကြ မတောင့်တဘဲ နေနိုင်ကြပါစေ
-လှူဒါန်းပေးကမ်းခြင်းတွေ ပြုနိုင်ကြစေ
-ကောင်းကျိုးလိုရာဆန္ဒ ထာဝရ ပြည့်စုံကြပါစေ`
+  lyrics: `[00:15] ဘေးရန်ခပ်သိမ်း ကင်းငြိမ်းကြပါစေ
+[00:20] ကြောင့်ကြခပ်သိမ်း ကင်းငြိမ်းကြပါစေ
+[00:25] သောကခပ်သိမ်း ကင်းငြိမ်းကြစေ
+[00:30] ကာယစိတ္တ နှစ်ဖြာ လန်းဆန်းကာ ကြည်လင်စေ
+[00:34] ကျန်းမာကြစေ ချမ်းသာကြစေ
+[00:38] ဝမ်းသာကြစေ လန်းဖြာလို့မသွေ
+[00:44] အဝေရာ ဟောန္တု တောင်းဆုပဏာခြွေ
+[00:48] ပဒုမ္မာရွှေကြာပန်း လန်းဆန်းလန်းဆန်းကြပါစေ
+[00:56] 
+[01:02] ပို့သသော မေတ္တာ ရကြပါစေ
+[01:07] အန္တရာယ်ခပ်သိမ်း ကင်းငြိမ်းနိုင်ပါစေ
+[01:12] စိတ်သွားတိုင်း ကိုယ်ပါ လိုရာဆန္ဒ ပြည့်ဝကြလို့မသွေ
+[01:19] ပို့သသော မေတ္တာ ရကြပါစေ
+[01:24] အန္တရာယ်ခပ်သိမ်း ကင်းငြိမ်းနိုင်ပါစေ
+[01:29] စိတ်သွားတိုင်း ကိုယ်ပါ လိုရာဆန္ဒ ပြည့်ဝကြလို့မသွေ
+[01:36] 
+[01:37] မကြောင့်ကြ မတောင့်တဘဲ နေနိုင်ကြပါစေ
+[01:41] လှူဒါန်းပေးကမ်းခြင်းတွေ ပြုနိုင်ကြစေ
+[01:46] ကောင်းကျိုးလိုရာဆန္ဒ ထာဝရ ပြည့်စုံကြပါစေ
+[01:52] 
+[01:54] လောဘ ဒေါသ မောဟမီးတွေ ငြိမ်းအေးပါစေ
+[01:59] သုံးဆယ့်တစ်ဘုံ ဝေနေယျအပေါင်း သုခချမ်းသာ ပြည့်စုံကြစေ
+[02:05] ခလုတ်မထိ ဆူးမငြိ ဘေးကင်းနိုင်ကြစေ
+[02:10] ဪ... လောဘ ဒေါသ မောဟမီးတွေ ငြိမ်းအေးပါစေ
+[02:15] သုံးဆယ့်တစ်ဘုံ ဝေနေယျအပေါင်း သုခချမ်းသာ ပြည့်စုံကြစေ
+[02:20] ခလုတ်မထိ ဆူးမငြိ ဘေးကင်းနိုင်ကြစေ
+[02:25] 
+[02:26] ဗြဟ္မစိုရ်မေတ္တာပွားကာ သစ္စာတရားတွေ ခိုင်မြဲစေ
+[02:33] တစ်ဦးအပေါ် တစ်ဦး ခွင့်လွှတ်ခြင်းနဲ့ သည်းခံကာလေ
+[02:38] ကောင်းကျိုးလိုရာဆန္ဒ ထာဝရ ပြည့်စုံကြပါစေ
+[02:44] 
+[03:12] လောဘ ဒေါသ မောဟမီးတွေ ငြိမ်းအေးပါစေ
+[03:18] သုံးဆယ့်တစ်ဘုံ ဝေနေယျအပေါင်း သုခချမ်းသာ ပြည့်စုံကြစေ
+[03:23] ခလုတ်မထိ ဆူးမငြိ ဘေးကင်းနိုင်ကြစေ
+[03:28] ဪ... လောဘ ဒေါသ မောဟမီးတွေ ငြိမ်းအေးပါစေ
+[03:33] သုံးဆယ့်တစ်ဘုံ ဝေနေယျအပေါင်း သုခချမ်းသာ ပြည့်စုံကြစေ
+[03:39] ခလုတ်မထိ ဆူးမငြိ ဘေးကင်းနိုင်ကြစေ
+[03:42] 
+[03:44] ဗြဟ္မစိုရ်မေတ္တာပွားကာ သစ္စာတရားတွေ ခိုင်မြဲစေ
+[03:51] တစ်ဦးအပေါ် တစ်ဦး ခွင့်လွှတ်ခြင်းနဲ့ သည်းခံကာလေ
+[03:56] ကောင်းကျိုးလိုရာဆန္ဒ ထာဝရ ပြည့်စုံကြပါစေ
+[04:00] 
+[04:09] ပို့သသော မေတ္တာ ရကြပါစေ
+[04:14] အန္တရာယ်ခပ်သိမ်း ကင်းငြိမ်းနိုင်ပါစေ
+[04:19] စိတ်သွားတိုင်း ကိုယ်ပါ လိုရာဆန္ဒ ပြည့်ဝကြလို့မသွေ
+[04:26] ဪ... ပို့သသော မေတ္တာ ရကြပါစေ
+[04:30] အန္တရာယ်ခပ်သိမ်း ကင်းငြိမ်းနိုင်ပါစေ
+[04:35] စိတ်သွားတိုင်း ကိုယ်ပါ လိုရာဆန္ဒ ပြည့်ဝကြလို့မသွေ
+[04:39] 
+[04:42] မကြောင့်ကြ မတောင့်တဘဲ နေနိုင်ကြပါစေ
+[04:47] လှူဒါန်းပေးကမ်းခြင်းတွေ ပြုနိုင်ကြစေ
+[04:52] ကောင်းကျိုးလိုရာဆန္ဒ ထာဝရ ပြည့်စုံကြပါစေ`
 },
 
 			{
@@ -553,7 +627,50 @@
                 artist: "ကိုင်ဇာ",
                 category: "အနန္တဝေနေယျမေတ္တာပို့",
                 url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/ANanTaVeNeYaMettaPoe/BayYanKyauntKyaSinYeKinParSay-KaiZar.mp3",
-                lyrics: "သီချင်းစာသား..."
+                lyrics: `[00:20.00] လုံးစုံများစွာ သတ္တဝါ ကျန်းမာကြပါစေ
+[00:25.00] သုံးဆယ့်တစ်ဘုံ အလုံးစုံ ချမ်းသာကြပါစေ
+[00:30.00] လုံးစုံများစွာ သတ္တဝါ ကျန်းမာကြပါစေ
+[00:35.00] သုံးဆယ့်တစ်ဘုံ အလုံးစုံ ချမ်းသာကြပါစေ
+[00:39.50] သူငါသတ္တာ ဝေနေယျာ အေးချမ်းနိုင်ကြစေ
+[00:44.00] ကပ်ဝဋ်ရန်ဘေး ရှောင်ခွာဝေးကာ ကျော်နင်းနိုင်ကြစေ
+[00:49.00] ရတနာသုံးပါး ဦးထိပ်ထားကာ ရွတ်ဆိုပွားပါ အမှန်မသွေ
+[00:55.50] ဘေးရန်ကြောင့်ကြ ဆင်းရဲကင်းပါစေ
+
+[01:04.00] လုံးစုံများစွာ သတ္တဝါ ကျန်းမာကြပါစေ
+[01:08.50] သုံးဆယ့်တစ်ဘုံ အလုံးစုံ ချမ်းသာကြပါစေ
+[01:13.50] လုံးစုံများစွာ သတ္တဝါ ကျန်းမာကြပါစေ
+[01:18.50] သုံးဆယ့်တစ်ဘုံ အလုံးစုံ ချမ်းသာကြပါစေ
+[01:23.00] သူငါသတ္တာ ဝေနေယျာ အေးချမ်းနိုင်ကြစေ
+[01:27.50] ကပ်ဝဋ်ရန်ဘေး ရှောင်ခွာဝေးကာ ကျော်နင်းနိုင်ကြစေ
+[01:32.50] ရတနာသုံးပါး ဦးထိပ်ထားကာ ရွတ်ဆိုပွားပါ အမှန်မသွေ
+[01:39.00] ဘေးရန်ကြောင့်ကြ ဆင်းရဲကင်းပါစေ
+
+[01:47.50] ထမရေချောင်းစီး မောင်းတီးလို့သာ လှူဒါန်းနိုင်စေ
+[01:52.00] သဒ္ဓါဆပွား ဒါနအားတွေ တိုးကြပါစေ
+[01:57.00] ရွှေမိုးငွေမိုး ရတနာမိုးတွေ ရွာသွန်းဖြိုးပါစေ
+[02:01.50] ထမရေချောင်းစီး မောင်းတီးလို့သာ လှူဒါန်းနိုင်စေ
+[02:06.00] သဒ္ဓါဆပွား ဒါနအားတွေ တိုးကြပါစေ
+[02:11.00] ရွှေမိုးငွေမိုး ရတနာမိုးတွေ ရွာသွန်းဖြိုးပါစေ
+[02:15.50] အောင်အတိတ် အောင်နိမိတ် အောင်ဟိတ်ဆောင်ကာ အောင်ကြစေကြောင်း ဆုပန်ခြွေ
+[02:20.00] ထင်းရှူးရိပ်က အောင်သံလွှင့်ကာ ကြားရသူအပေါင်း အောင်ကြောင်းဖြစ်ပါစေ
+
+[02:54.50] စီးပွားအထွေထွေ တိုးတက်ပါစေ မိုးသို့လျှံဝေ
+[02:59.50] ကမ္ဘာမြေထု မှီပြုကြတဲ့ များသတ္တာတွေ
+[03:04.00] ကျန်းမာချမ်းသာ ဝမ်းသာလန်းဖြာ ဝမ်းသာနိုင်ကြစေ
+[03:09.00] စီးပွားအထွေထွေ တိုးတက်ပါစေ မိုးသို့လျှံဝေ
+[03:13.50] ကမ္ဘာမြေထု မှီပြုကြတဲ့ များသတ္တာတွေ
+[03:18.00] ကျန်းမာချမ်းသာ ဝမ်းသာလန်းဖြာ ဝမ်းသာနိုင်ကြစေ
+[03:23.00] ဆူကြုံနိမ့်မြင့် အယုတ်အလတ် အမြတ်မရွေး စိတ်အေးချမ်းသာရှိပါစေ
+[03:29.50] ကောင်းကျိုးအထွေထွေ စံစားနိုင်ပါစေ
+
+[03:37.50] ထမရေချောင်းစီး မောင်းတီးလို့သာ လှူဒါန်းနိုင်စေ
+[03:42.00] သဒ္ဓါဆပွား ဒါနအားတွေ တိုးကြပါစေ
+[03:47.00] ရွှေမိုးငွေမိုး ရတနာမိုးတွေ ရွာသွန်းဖြိုးပါစေ
+[03:51.50] ထမရေချောင်းစီး မောင်းတီးလို့သာ လှူဒါန်းနိုင်စေ
+[03:56.00] သဒ္ဓါဆပွား ဒါနအားတွေ တိုးကြပါစေ
+[04:01.00] ရွှေမိုးငွေမိုး ရတနာမိုးတွေ ရွာသွန်းဖြိုးပါစေ
+[04:05.50] အောင်အတိတ် အောင်နိမိတ် အောင်ဟိတ်ဆောင်ကာ အောင်ကြစေကြောင်း ဆုပန်ခြွေ
+[04:10.50] ထင်းရှူးရိပ်က အောင်သံလွှင့်ကာ ကြားရသူအပေါင်း အောင်ကြောင်းဖြစ်ပါစေ`
             },
 			{
                 title: "ဂုဏ်သတင်းနှင့် ထုံသင်းကြပါစေ",
@@ -2159,13 +2276,16 @@
         }
 
                 let smoothScrollAnimId = null;
+        let parsedLyricsData = []; // { time: seconds | null, text: string }
+        let isSyncedLyrics = false;
+        let lastActiveSyncIndex = -1;
 
         function adjustLyricsPadding() {
             const boxHeight = lyricsText.clientHeight;
             const lineEls = lyricsText.querySelectorAll('.lyric-line');
             if (boxHeight > 0 && lineEls.length > 0) {
-                const firstH = lineEls[0].offsetHeight || 38;
-                const lastH = lineEls[lineEls.length - 1].offsetHeight || 38;
+                const firstH = lineEls[0].offsetHeight || 42;
+                const lastH = lineEls[lineEls.length - 1].offsetHeight || 42;
                 lyricsText.style.paddingTop = Math.max(0, (boxHeight / 2) - (firstH / 2)) + 'px';
                 lyricsText.style.paddingBottom = Math.max(0, (boxHeight / 2) - (lastH / 2)) + 'px';
             }
@@ -2173,21 +2293,47 @@
 
         function renderLyricsLines(rawLyrics) {
             lyricsText.innerHTML = '';
+            parsedLyricsData = [];
+            isSyncedLyrics = false;
+            lastActiveSyncIndex = -1;
+
             const lines = (rawLyrics || 'သီချင်းစာသား မရှိသေးပါ').split('\n');
-            lines.forEach((line, idx) => {
+            const timeRegex = /^\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]\s*(.*)$/;
+
+            lines.forEach((line) => {
+                const trimmed = line.trim();
+                const match = trimmed.match(timeRegex);
+                let timeSec = null;
+                let cleanText = trimmed;
+
+                if (match) {
+                    const mins = parseInt(match[1], 10);
+                    const secs = parseInt(match[2], 10);
+                    const ms = match[3] ? parseInt(match[3].padEnd(3, '0'), 10) / 1000 : 0;
+                    timeSec = mins * 60 + secs + ms;
+                    cleanText = match[4].trim();
+                    isSyncedLyrics = true;
+                }
+
+                parsedLyricsData.push({ time: timeSec, text: cleanText });
+
                 const div = document.createElement('div');
-                div.className = 'lyric-line' + (idx === 0 ? ' active-line' : '');
-                div.innerText = line.trim() === '' ? '• • •' : line;
+                div.className = 'lyric-line';
+                div.innerText = cleanText === '' ? '• • •' : cleanText;
                 lyricsText.appendChild(div);
             });
+
+            const firstEl = lyricsText.querySelector('.lyric-line');
+            if (firstEl) firstEl.classList.add('active-line');
+
             requestAnimationFrame(() => {
                 adjustLyricsPadding();
                 lyricsText.scrollTop = 0;
-                highlightCenterLyricLine();
+                if (!isSyncedLyrics) highlightCenterLyricLine();
             });
         }
 
-                function highlightCenterLyricLine() {
+        function highlightCenterLyricLine() {
             const boxRect = lyricsText.getBoundingClientRect();
             if (boxRect.height === 0) return;
             const centerY = boxRect.top + (boxRect.height / 2);
@@ -2196,7 +2342,6 @@
             let closestLine = null;
             let minDistance = Infinity;
 
-            // အလယ်မျဉ်းနှင့် အနီးဆုံး စာကြောင်း (၁) ကြောင်းတည်းကို ရှာဖွေခြင်း
             lineEls.forEach(el => {
                 const rect = el.getBoundingClientRect();
                 const lineCenter = rect.top + (rect.height / 2);
@@ -2220,7 +2365,28 @@
             });
         }
 
-        lyricsText.addEventListener('scroll', highlightCenterLyricLine);
+        // Timestamp ထည့်ထားသော စာကြောင်းကို အလယ်ကွက်ထဲသို့ ညင်သာစွာ ဆွဲပို့ပေးခြင်း
+        function syncToLineIndex(targetIdx) {
+            const lineEls = lyricsText.querySelectorAll('.lyric-line');
+            if (!lineEls[targetIdx]) return;
+
+            lineEls.forEach((el, idx) => {
+                el.classList.remove('active-line', 'sung');
+                if (idx === targetIdx) el.classList.add('active-line');
+                else if (idx < targetIdx) el.classList.add('sung');
+            });
+
+            const boxCenter = lyricsText.clientHeight / 2;
+            const targetEl = lineEls[targetIdx];
+            const targetScroll = Math.max(0, (targetEl.offsetTop + targetEl.offsetHeight / 2) - boxCenter);
+            lyricsText.scrollTo({ top: targetScroll, behavior: 'smooth' });
+        }
+
+        lyricsText.addEventListener('scroll', () => {
+            if (!isSyncedLyrics || isUserScrollingLyrics) {
+                highlightCenterLyricLine();
+            }
+        });
 
         lyricsText.addEventListener('touchstart', () => {
             isUserScrollingLyrics = true;
@@ -2230,24 +2396,40 @@
             scrollResumeTimer = setTimeout(() => { isUserScrollingLyrics = false; }, 3500);
         });
 
-                function smoothLyricsLoop() {
-            if (lyricsBox.classList.contains('show') && !audio.paused && !isUserScrollingLyrics && audio.duration) {
-                const song = songs[currentSongIndex];
-                const introDelay = (song && typeof song.intro === 'number') ? song.intro : 20;
-                const outroBuffer = 8;
-                const leadTime = 2.5; // တေးသံရှင် မဆိုခင် ၂.၅ စက္ကန့် ကြိုတင်ရောက်နေစေရန်
-                const maxScroll = lyricsText.scrollHeight - lyricsText.clientHeight;
-
-                if (maxScroll > 0) {
-                    const effectiveTime = audio.currentTime + leadTime;
-                    if (effectiveTime <= introDelay) {
-                        lyricsText.scrollTop = 0;
-                    } else {
-                        const singingDuration = Math.max(10, audio.duration - introDelay - outroBuffer);
-                        const singingProgress = Math.min(1, Math.max(0, (effectiveTime - introDelay) / singingDuration));
-                        lyricsText.scrollTop = maxScroll * singingProgress;
+        function smoothLyricsLoop() {
+            if (lyricsBox.classList.contains('show') && !audio.paused && !isUserScrollingLyrics && audio.duration && !isSyncRecordingMode) {
+                if (isSyncedLyrics) {
+                    // 1. Timestamp ([00:18]) ထည့်ထားသော သီချင်းဖြစ်ပါက အချိန်အတိအကျအတိုင်း ကွက်တိပြသမည်
+                    const currentT = audio.currentTime + 0.4; // 0.4 စက္ကန့် ကြိုတင်ပြသမည်
+                    let activeIdx = 0;
+                    for (let i = 0; i < parsedLyricsData.length; i++) {
+                        if (parsedLyricsData[i].time !== null && currentT >= parsedLyricsData[i].time) {
+                            activeIdx = i;
+                        }
                     }
-                    highlightCenterLyricLine();
+                    if (activeIdx !== lastActiveSyncIndex) {
+                        lastActiveSyncIndex = activeIdx;
+                        syncToLineIndex(activeIdx);
+                    }
+                } else {
+                    // 2. Timestamp မထည့်ရသေးသော သီချင်းများအတွက် မူလ Auto-scroll စနစ်
+                    const song = songs[currentSongIndex];
+                    const introDelay = (song && typeof song.intro === 'number') ? song.intro : 20;
+                    const outroBuffer = 8;
+                    const leadTime = 2.0;
+                    const maxScroll = lyricsText.scrollHeight - lyricsText.clientHeight;
+
+                    if (maxScroll > 0) {
+                        const effectiveTime = audio.currentTime + leadTime;
+                        if (effectiveTime <= introDelay) {
+                            lyricsText.scrollTop = 0;
+                        } else {
+                            const singingDuration = Math.max(10, audio.duration - introDelay - outroBuffer);
+                            const singingProgress = Math.min(1, Math.max(0, (effectiveTime - introDelay) / singingDuration));
+                            lyricsText.scrollTop = maxScroll * singingProgress;
+                        }
+                        highlightCenterLyricLine();
+                    }
                 }
             }
             smoothScrollAnimId = requestAnimationFrame(smoothLyricsLoop);
@@ -2354,6 +2536,73 @@
 
         renderDrawer();
         renderSongList();
+        // Timestamp Recorder Logic
+        let isSyncRecordingMode = false;
+        let recordPointerIndex = 0;
+        let recordedLinesBuffer = [];
+
+        function toggleSyncRecorder() {
+            isSyncRecordingMode = !isSyncRecordingMode;
+            const bar = document.getElementById('syncRecorderBar');
+            const btn = document.getElementById('syncModeBtn');
+            bar.classList.toggle('show', isSyncRecordingMode);
+            btn.classList.toggle('active', isSyncRecordingMode);
+
+            if (isSyncRecordingMode) {
+                resetRecordedStamps();
+            }
+        }
+
+        function resetRecordedStamps() {
+            recordPointerIndex = 0;
+            recordedLinesBuffer = parsedLyricsData.map(item => item.text);
+            updateStampButtonUI();
+            if (recordedLinesBuffer.length > 0) {
+                syncToLineIndex(0);
+            }
+        }
+
+        function updateStampButtonUI() {
+            const btn = document.getElementById('stampActionBtn');
+            if (recordPointerIndex < recordedLinesBuffer.length) {
+                const preview = recordedLinesBuffer[recordPointerIndex].slice(0, 22);
+                btn.innerText = '⏱ မှတ်မည် (' + (recordPointerIndex + 1) + '/' + recordedLinesBuffer.length + '): ' + preview;
+            } else {
+                btn.innerText = '✅ အားလုံးမှတ်ပြီးပါပြီ (Copy ကူးပါ)';
+            }
+        }
+
+        function formatLrcTimestamp(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return '[' + (mins < 10 ? '0' : '') + mins + ':' + (secs < 10 ? '0' : '') + secs + ']';
+        }
+
+        function stampCurrentLineTime() {
+            if (recordPointerIndex >= recordedLinesBuffer.length) return;
+            const stamp = formatLrcTimestamp(audio.currentTime);
+            const cleanText = parsedLyricsData[recordPointerIndex].text;
+            recordedLinesBuffer[recordPointerIndex] = stamp + ' ' + cleanText;
+
+            recordPointerIndex++;
+            updateStampButtonUI();
+
+            if (recordPointerIndex < recordedLinesBuffer.length) {
+                syncToLineIndex(recordPointerIndex);
+            }
+        }
+
+        function copyStampedLyrics() {
+            if (recordedLinesBuffer.length === 0) return;
+            const resultText = recordedLinesBuffer.join('\n');
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(resultText).then(() => {
+                    alert('✅ အချိန်မှတ်ပြီးသား စာသားများကို Copy ကူးပြီးပါပြီ!\n\nကုဒ်ထဲရှိ ထိုသီချင်း၏ lyrics: `...` နေရာတွင် Paste ချ၍ အစားထိုးနိုင်ပါပြီ။');
+                });
+            } else {
+                prompt('အောက်ပါ စာသားများကို Select မှတ်ပြီး Copy ကူးယူပါ:', resultText);
+            }
+        }
     </script>
 </body>
 </html>
