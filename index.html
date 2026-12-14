@@ -108,27 +108,29 @@
             flex-direction: column;
         }
         /* အလယ်တည့်တည့်မှ ရွှေအိုရောင် ဘောင်ကွက်လေး */
+        /* အလယ်တည့်တည့်မှ ရွှေအိုရောင် ဘောင်ကွက်လေး (၂ ကြောင်းစာ ဆံ့အောင် မြှင့်ထားသည်) */
         .lyrics-focus-frame {
             position: absolute;
             top: 50%;
             left: 4px;
             right: 4px;
-            height: 46px;
+            height: 64px;
             transform: translateY(-50%);
-            background: linear-gradient(to right, rgba(244, 235, 217, 0.45), rgba(244, 235, 217, 0.85), rgba(244, 235, 217, 0.45));
+            background: linear-gradient(to right, rgba(244, 235, 217, 0.45), rgba(244, 235, 217, 0.9), rgba(244, 235, 217, 0.45));
             border-top: 1.5px solid var(--primary-gold);
             border-bottom: 1.5px solid var(--primary-gold);
-            border-radius: 10px;
+            border-radius: 12px;
             pointer-events: none;
             z-index: 1;
         }
-                #lyricsText {
+        #lyricsText {
             position: relative;
             z-index: 2;
             overflow-y: auto;
             flex: 1;
             text-align: center;
-            padding: 0 8px;
+            padding: 0 10px;
+            scroll-behavior: auto;
             -webkit-overflow-scrolling: touch;
             scrollbar-width: none;
         }
@@ -136,22 +138,25 @@
             display: none;
         }
         .lyric-line {
-            min-height: 38px;
-            padding: 7px 8px;
-            font-size: 0.92rem;
+            min-height: 42px;
+            padding: 8px 6px;
+            font-size: 0.9rem;
             color: #9e8e7e;
-            transition: color 0.2s ease, transform 0.2s ease;
-            line-height: 1.6;
+            transition: opacity 0.25s ease, color 0.2s ease, transform 0.2s ease;
+            line-height: 1.55;
+            word-break: keep-all;
         }
+        /* ဆိုပြီးသွားသော အပေါ်ဘက်မှ စာကြောင်းများ လုံးဝ ပျောက်သွားစေရန် */
         .lyric-line.sung {
-            color: #c7bbae;
-            opacity: 0.55;
+            opacity: 0;
+            pointer-events: none;
         }
+        /* လက်ရှိ ဘောင်ကွက်ထဲ ရောက်နေသော စာကြောင်း */
         .lyric-line.active-line {
             color: var(--brown-dark);
-            font-size: 1.08rem;
+            font-size: 1rem;
             font-weight: bold;
-            transform: scale(1.03);
+            opacity: 1;
         }
 
 
