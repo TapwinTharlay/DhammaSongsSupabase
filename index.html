@@ -154,11 +154,9 @@
         /* လက်ရှိ ဘောင်ကွက်ထဲ ရောက်နေသော စာကြောင်း */
         .lyric-line.active-line {
             color: var(--brown-dark);
-            font-size: 1rem;
-            font-weight: bold;
+            text-shadow: 0 0 0.6px var(--brown-dark);
             opacity: 1;
         }
-
 
         .player-bar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card-white); padding: 12px 14px 16px; border-top: 1px solid var(--border-soft); border-radius: 22px 22px 0 0; box-shadow: 0 -4px 16px rgba(74, 59, 44, 0.08); display: flex; flex-direction: column; align-items: center; z-index: 20; }
         .now-playing { font-size: 0.95rem; font-weight: bold; color: var(--brown-dark); max-width: 90%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -2189,20 +2187,34 @@
             });
         }
 
-        function highlightCenterLyricLine() {
+                function highlightCenterLyricLine() {
             const boxRect = lyricsText.getBoundingClientRect();
             if (boxRect.height === 0) return;
             const centerY = boxRect.top + (boxRect.height / 2);
             const lineEls = lyricsText.querySelectorAll('.lyric-line');
+
+            let closestLine = null;
+            let minDistance = Infinity;
+
+            // အလယ်မျဉ်းနှင့် အနီးဆုံး စာကြောင်း (၁) ကြောင်းတည်းကို ရှာဖွေခြင်း
+            lineEls.forEach(el => {
+                const rect = el.getBoundingClientRect();
+                const lineCenter = rect.top + (rect.height / 2);
+                const distance = Math.abs(lineCenter - centerY);
+                if (distance < minDistance) {
+                    minDistance = distance;
+                    closestLine = el;
+                }
+            });
 
             lineEls.forEach(el => {
                 const rect = el.getBoundingClientRect();
                 const lineCenter = rect.top + (rect.height / 2);
                 el.classList.remove('active-line', 'sung');
 
-                if (Math.abs(lineCenter - centerY) <= 22) {
+                if (el === closestLine) {
                     el.classList.add('active-line');
-                } else if (lineCenter < centerY - 22) {
+                } else if (lineCenter < centerY) {
                     el.classList.add('sung');
                 }
             });
@@ -2218,19 +2230,21 @@
             scrollResumeTimer = setTimeout(() => { isUserScrollingLyrics = false; }, 3500);
         });
 
-        function smoothLyricsLoop() {
+                function smoothLyricsLoop() {
             if (lyricsBox.classList.contains('show') && !audio.paused && !isUserScrollingLyrics && audio.duration) {
                 const song = songs[currentSongIndex];
                 const introDelay = (song && typeof song.intro === 'number') ? song.intro : 20;
                 const outroBuffer = 8;
+                const leadTime = 2.5; // တေးသံရှင် မဆိုခင် ၂.၅ စက္ကန့် ကြိုတင်ရောက်နေစေရန်
                 const maxScroll = lyricsText.scrollHeight - lyricsText.clientHeight;
 
                 if (maxScroll > 0) {
-                    if (audio.currentTime <= introDelay) {
+                    const effectiveTime = audio.currentTime + leadTime;
+                    if (effectiveTime <= introDelay) {
                         lyricsText.scrollTop = 0;
                     } else {
                         const singingDuration = Math.max(10, audio.duration - introDelay - outroBuffer);
-                        const singingProgress = Math.min(1, Math.max(0, (audio.currentTime - introDelay) / singingDuration));
+                        const singingProgress = Math.min(1, Math.max(0, (effectiveTime - introDelay) / singingDuration));
                         lyricsText.scrollTop = maxScroll * singingProgress;
                     }
                     highlightCenterLyricLine();
