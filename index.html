@@ -56,7 +56,7 @@
 
         .download-btn { width: 38px; height: 38px; border-radius: 50%; background-color: var(--bg-cream); border: 1px solid var(--border-soft); color: var(--primary-gold); font-size: 1rem; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
 
-                /* Lyrics Box (Player Bar ၏ အပေါ်တည့်တည့်တွင် အပြည့်ပေါ်စေရန်) */
+                        /* Lyrics Box (အလယ်ဘောင်ကွက်နှင့် စာကြောင်း Highlight စနစ်) */
         .lyrics-box {
             position: fixed;
             top: 82px;
@@ -66,13 +66,10 @@
             max-width: 576px;
             margin: 0 auto;
             background: rgba(255, 255, 255, 0.98);
-            padding: 18px 16px 24px;
+            padding: 16px 14px;
             border-radius: 20px;
             border: 1.5px solid var(--primary-gold);
             box-shadow: 0 8px 30px rgba(74, 59, 44, 0.25);
-            text-align: center;
-            line-height: 2;
-            white-space: pre-line;
             display: none;
             flex-direction: column;
             z-index: 30;
@@ -85,7 +82,7 @@
             justify-content: space-between;
             align-items: center;
             padding-bottom: 10px;
-            margin-bottom: 12px;
+            margin-bottom: 6px;
             border-bottom: 1px dashed var(--border-soft);
             flex-shrink: 0;
         }
@@ -103,14 +100,61 @@
             font-size: 0.8rem;
             cursor: pointer;
         }
-        #lyricsText {
+        .lyrics-viewport {
+            position: relative;
+            flex: 1;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        /* အလယ်တည့်တည့်မှ ရွှေအိုရောင် ဘောင်ကွက်လေး */
+        .lyrics-focus-frame {
+            position: absolute;
+            top: 50%;
+            left: 4px;
+            right: 4px;
+            height: 46px;
+            transform: translateY(-50%);
+            background: linear-gradient(to right, rgba(244, 235, 217, 0.45), rgba(244, 235, 217, 0.85), rgba(244, 235, 217, 0.45));
+            border-top: 1.5px solid var(--primary-gold);
+            border-bottom: 1.5px solid var(--primary-gold);
+            border-radius: 10px;
+            pointer-events: none;
+            z-index: 1;
+        }
+                #lyricsText {
+            position: relative;
+            z-index: 2;
             overflow-y: auto;
             flex: 1;
-            font-size: 0.98rem;
-            color: var(--brown-dark);
-            padding-right: 4px;
+            text-align: center;
+            padding: 160px 8px 200px 8px;
+            scroll-behavior: auto;
             -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
         }
+        #lyricsText::-webkit-scrollbar {
+            display: none;
+        }
+        .lyric-line {
+            min-height: 38px;
+            padding: 7px 8px;
+            font-size: 0.92rem;
+            color: #9e8e7e;
+            transition: color 0.2s ease, transform 0.2s ease;
+            line-height: 1.6;
+        }
+        .lyric-line.sung {
+            color: #c7bbae;
+            opacity: 0.55;
+        }
+        .lyric-line.active-line {
+            color: var(--brown-dark);
+            font-size: 1.08rem;
+            font-weight: bold;
+            transform: scale(1.03);
+        }
+
 
         .player-bar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card-white); padding: 12px 14px 16px; border-top: 1px solid var(--border-soft); border-radius: 22px 22px 0 0; box-shadow: 0 -4px 16px rgba(74, 59, 44, 0.08); display: flex; flex-direction: column; align-items: center; z-index: 20; }
         .now-playing { font-size: 0.95rem; font-weight: bold; color: var(--brown-dark); max-width: 90%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -150,6 +194,11 @@
         .player-bar.hidden {
             display: none !important;
         }
+        /* Auto-scroll Lyrics အတွက် အပေါ်အောက် နေရာလွတ် */
+        #lyricsText {
+            padding-top: 30px;
+            padding-bottom: 120px;
+        }
 
 	</style>
 </head>
@@ -177,14 +226,16 @@
 
         <ul class="song-list" id="songList"></ul>
 
-                <div class="lyrics-box" id="lyricsBox">
+                        <div class="lyrics-box" id="lyricsBox">
             <div class="lyrics-header">
                 <span class="lyrics-title">📜 သီချင်းစာသား</span>
                 <button class="close-lyrics-btn" onclick="toggleLyrics()">ပိတ်ရန် ✕</button>
             </div>
-            <p id="lyricsText">သီချင်းတစ်ပုဒ်ကို ရွေးချယ်ပါ...</p>
+            <div class="lyrics-viewport">
+                <div class="lyrics-focus-frame"></div>
+                <div id="lyricsText">သီချင်းတစ်ပုဒ်ကို ရွေးချယ်ပါ...</div>
+            </div>
         </div>
-    </div>
 
     <div class="player-bar">
         <div class="now-playing" id="nowPlaying">သီချင်းရွေးချယ်ပါ</div>
@@ -422,12 +473,64 @@
                 lyrics: "သီချင်းစာသား..."
             },
 			{
-                title: "ကောင်းကျိုးလိုရာဆန္ဒပြည့်ပါစေ",
+ title: "ကောင်းကျိုးလိုရာဆန္ဒပြည့်ပါစေ",
                 artist: "နီနီဝင်းရွှေ",
                 category: "အနန္တဝေနေယျမေတ္တာပို့",
                 url: "https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/ANanTaVeNeYaMettaPoe/KaungKyoeLoYarSanDaPyaeParSay-NiNiWinShwe.mp3",
-                lyrics: "သီချင်းစာသား..."
-            },
+  lyrics: `ဘေးရန်ခပ်သိမ်း ကင်းငြိမ်းကြပါစေ
+ကြောင့်ကြခပ်သိမ်း ကင်းငြိမ်းကြပါစေ
+သောကခပ်သိမ်း ကင်းငြိမ်းကြစေ
+ကာယစိတ္တ နှစ်ဖြာ လန်းဆန်းကာ ကြည်လင်စေ
+ကျန်းမာကြစေ ချမ်းသာကြစေ
+ဝမ်းသာကြစေ လန်းဖြာလို့မသွေ
+အဝေရာ ဟောန္တု တောင်းဆုပဏာခြွေ
+ပဒုမ္မာရွှေကြာပန်း လန်းဆန်းလန်းဆန်းကြပါစေ
+
+ပို့သသော မေတ္တာ ရကြပါစေ
+အန္တရာယ်ခပ်သိမ်း ကင်းငြိမ်းနိုင်ပါစေ
+စိတ်သွားတိုင်း ကိုယ်ပါ လိုရာဆန္ဒ ပြည့်ဝကြလို့မသွေ
+ပို့သသော မေတ္တာ ရကြပါစေ
+အန္တရာယ်ခပ်သိမ်း ကင်းငြိမ်းနိုင်ပါစေ
+စိတ်သွားတိုင်း ကိုယ်ပါ လိုရာဆန္ဒ ပြည့်ဝကြလို့မသွေ
+
+မကြောင့်ကြ မတောင့်တဘဲ နေနိုင်ကြပါစေ
+လှူဒါန်းပေးကမ်းခြင်းတွေ ပြုနိုင်ကြစေ
+ကောင်းကျိုးလိုရာဆန္ဒ ထာဝရ ပြည့်စုံကြပါစေ
+
+လောဘ ဒေါသ မောဟမီးတွေ ငြိမ်းအေးပါစေ
+သုံးဆယ့်တစ်ဘုံ ဝေနေယျအပေါင်း သုခချမ်းသာ ပြည့်စုံကြစေ
+ခလုတ်မထိ ဆူးမငြိ ဘေးကင်းနိုင်ကြစေ
+ဪ... လောဘ ဒေါသ မောဟမီးတွေ ငြိမ်းအေးပါစေ
+သုံးဆယ့်တစ်ဘုံ ဝေနေယျအပေါင်း သုခချမ်းသာ ပြည့်စုံကြစေ
+ခလုတ်မထိ ဆူးမငြိ ဘေးကင်းနိုင်ကြစေ
+
+ဗြဟ္မစိုရ်မေတ္တာပွားကာ သစ္စာတရားတွေ ခိုင်မြဲစေ
+တစ်ဦးအပေါ် တစ်ဦး ခွင့်လွှတ်ခြင်းနဲ့ သည်းခံကာလေ
+ကောင်းကျိုးလိုရာဆန္ဒ ထာဝရ ပြည့်စုံကြပါစေ
+
+လောဘ ဒေါသ မောဟမီးတွေ ငြိမ်းအေးပါစေ
+သုံးဆယ့်တစ်ဘုံ ဝေနေယျအပေါင်း သုခချမ်းသာ ပြည့်စုံကြစေ
+ခလုတ်မထိ ဆူးမငြိ ဘေးကင်းနိုင်ကြစေ
+ဪ... လောဘ ဒေါသ မောဟမီးတွေ ငြိမ်းအေးပါစေ
+သုံးဆယ့်တစ်ဘုံ ဝေနေယျအပေါင်း သုခချမ်းသာ ပြည့်စုံကြစေ
+ခလုတ်မထိ ဆူးမငြိ ဘေးကင်းနိုင်ကြစေ
+
+ဗြဟ္မစိုရ်မေတ္တာပွားကာ သစ္စာတရားတွေ ခိုင်မြဲစေ
+တစ်ဦးအပေါ် တစ်ဦး ခွင့်လွှတ်ခြင်းနဲ့ သည်းခံကာလေ
+ကောင်းကျိုးလိုရာဆန္ဒ ထာဝရ ပြည့်စုံကြပါစေ
+
+ပို့သသော မေတ္တာ ရကြပါစေ
+အန္တရာယ်ခပ်သိမ်း ကင်းငြိမ်းနိုင်ပါစေ
+စိတ်သွားတိုင်း ကိုယ်ပါ လိုရာဆန္ဒ ပြည့်ဝကြလို့မသွေ
+ဪ... ပို့သသော မေတ္တာ ရကြပါစေ
+အန္တရာယ်ခပ်သိမ်း ကင်းငြိမ်းနိုင်ပါစေ
+စိတ်သွားတိုင်း ကိုယ်ပါ လိုရာဆန္ဒ ပြည့်ဝကြလို့မသွေ
+
+မကြောင့်ကြ မတောင့်တဘဲ နေနိုင်ကြပါစေ
+လှူဒါန်းပေးကမ်းခြင်းတွေ ပြုနိုင်ကြစေ
+ကောင်းကျိုးလိုရာဆန္ဒ ထာဝရ ပြည့်စုံကြပါစေ`
+},
+
 			{
                 title: "မေတ္တာပို့",
                 artist: "ဗညားဟန်",
@@ -1822,7 +1925,7 @@
                 lyrics: "သီချင်းစာသား..."
             }
         ];
-        const categories = [
+		        const categories = [
             "အားလုံး",
             "📥 ဒေါင်းလော့ဆွဲထားသော သီချင်းများ",
             "ဗုဒ္ဓမေတ္တာပန်း",
@@ -1854,8 +1957,10 @@
         let currentSongIndex = 0;
         let currentCategory = 'အားလုံး';
         let repeatMode = 'all';
-        let downloadedMap = {}; // App ထဲတွင် ဒေါင်းပြီးသားဖိုင်များ မှတ်ထားရန်
-        let downloadingUrls = {}; // လက်ရှိ ဒေါင်းနေဆဲ ဖိုင်များ
+        let downloadedMap = {};
+        let downloadingUrls = {};
+        let isUserScrollingLyrics = false;
+        let scrollResumeTimer;
 
         const audio = document.getElementById('audioPlayer');
         const songListEl = document.getElementById('songList');
@@ -1871,7 +1976,6 @@
         const repeatModeBtn = document.getElementById('repeatModeBtn');
         const repeatBadge = document.getElementById('repeatBadge');
 
-        // IndexedDB (App Internal Offline Storage) ချိတ်ဆက်ခြင်း
         let db;
         const dbReq = indexedDB.open('DhammaSongsOfflineDB', 1);
         dbReq.onupgradeneeded = (e) => {
@@ -1888,8 +1992,7 @@
         function loadDownloadedSongsFromDB() {
             if (!db) return;
             const tx = db.transaction('offline_songs', 'readonly');
-            const store = tx.objectStore('offline_songs');
-            const req = store.getAll();
+            const req = tx.objectStore('offline_songs').getAll();
             req.onsuccess = () => {
                 downloadedMap = {};
                 req.result.forEach(item => {
@@ -1921,7 +2024,6 @@
             };
         }
 
-        // Confirmation Modal Functions
         function openDownloadModal(song) {
             const modal = document.getElementById('confirmModal');
             const isDownloaded = !!downloadedMap[song.url];
@@ -1935,11 +2037,8 @@
             confirmBtn.innerText = isDownloaded ? 'ဖျက်မည်' : 'ဒေါင်းမည်';
             confirmBtn.onclick = () => {
                 closeModal();
-                if (isDownloaded) {
-                    deleteSongFromDB(song.url);
-                } else {
-                    startDownload(song);
-                }
+                if (isDownloaded) deleteSongFromDB(song.url);
+                else startDownload(song);
             };
             modal.classList.add('show');
         }
@@ -1994,17 +2093,23 @@
             document.getElementById('drawerOverlay').classList.remove('open');
         }
 
+        function hidePlayerForSearch() {
+            document.querySelector('.player-bar').classList.add('hidden');
+        }
+
+        function showPlayerAfterSearch() {
+            setTimeout(() => {
+                document.querySelector('.player-bar').classList.remove('hidden');
+            }, 250);
+        }
+
         function applyFilters() {
             const keyword = document.getElementById('searchInput').value.toLowerCase();
             const filtered = songs.filter(song => {
                 let matchesCategory = false;
-                if (currentCategory === 'အားလုံး') {
-                    matchesCategory = true;
-                } else if (currentCategory === '📥 ဒေါင်းလော့ဆွဲထားသော သီချင်းများ') {
-                    matchesCategory = !!downloadedMap[song.url];
-                } else {
-                    matchesCategory = (song.category === currentCategory);
-                }
+                if (currentCategory === 'အားလုံး') matchesCategory = true;
+                else if (currentCategory === '📥 ဒေါင်းလော့ဆွဲထားသော သီချင်းများ') matchesCategory = !!downloadedMap[song.url];
+                else matchesCategory = (song.category === currentCategory);
                 const matchesSearch = song.title.toLowerCase().includes(keyword) || song.artist.toLowerCase().includes(keyword);
                 return matchesCategory && matchesSearch;
             });
@@ -2050,18 +2155,60 @@
             });
         }
 
-                function hidePlayerForSearch() {
-            document.querySelector('.player-bar').classList.add('hidden');
+                function renderLyricsLines(rawLyrics) {
+            lyricsText.innerHTML = '';
+            const lines = (rawLyrics || 'သီချင်းစာသား မရှိသေးပါ').split('\n');
+            lines.forEach((line, idx) => {
+                const div = document.createElement('div');
+                div.className = 'lyric-line' + (idx === 0 ? ' active-line' : '');
+                div.innerText = line.trim() === '' ? '• • •' : line;
+                lyricsText.appendChild(div);
+            });
+            resetLyricsToCenter();
         }
 
-        function showPlayerAfterSearch() {
-            setTimeout(() => {
-                document.querySelector('.player-bar').classList.remove('hidden');
-            }, 250);
+        function resetLyricsToCenter() {
+            requestAnimationFrame(() => {
+                const firstLine = lyricsText.querySelector('.lyric-line');
+                if (firstLine && lyricsText.clientHeight > 0) {
+                    const boxCenter = lyricsText.clientHeight / 2;
+                    const lineCenter = firstLine.offsetTop + (firstLine.offsetHeight / 2);
+                    lyricsText.scrollTop = Math.max(0, lineCenter - boxCenter);
+                    highlightCenterLyricLine();
+                }
+            });
         }
+
+        function highlightCenterLyricLine() {
+            const boxRect = lyricsText.getBoundingClientRect();
+            if (boxRect.height === 0) return;
+            const centerY = boxRect.top + (boxRect.height / 2);
+            const lineEls = lyricsText.querySelectorAll('.lyric-line');
+
+            lineEls.forEach(el => {
+                const rect = el.getBoundingClientRect();
+                const lineCenter = rect.top + (rect.height / 2);
+                el.classList.remove('active-line', 'sung');
+
+                if (Math.abs(lineCenter - centerY) <= 22) {
+                    el.classList.add('active-line');
+                } else if (lineCenter < centerY - 22) {
+                    el.classList.add('sung');
+                }
+            });
+        }
+
+        lyricsText.addEventListener('scroll', highlightCenterLyricLine);
+
+        lyricsText.addEventListener('touchstart', () => {
+            isUserScrollingLyrics = true;
+            clearTimeout(scrollResumeTimer);
+        });
+        lyricsText.addEventListener('touchend', () => {
+            scrollResumeTimer = setTimeout(() => { isUserScrollingLyrics = false; }, 3500);
+        });
 
         function loadAndPlaySong(index) {
-            // သီချင်းရွေးဖွင့်လိုက်ပါက Player Bar ကို ပြန်ဖော်ပေးမည်
             document.querySelector('.player-bar').classList.remove('hidden');
             document.getElementById('searchInput').blur();
 
@@ -2070,11 +2217,14 @@
             audio.src = downloadedMap[song.url] ? downloadedMap[song.url] : song.url;
             nowPlayingEl.innerText = song.title;
             nowArtistEl.innerText = song.artist + (downloadedMap[song.url] ? ' • Offline' : ' (' + song.category + ')');
-            lyricsText.innerText = song.lyrics;
+            
+            renderLyricsLines(song.lyrics);
+
             audio.play();
             playPauseBtn.innerText = '⏸';
             applyFilters();
         }
+
 
         function togglePlay() {
             if (!audio.src) { loadAndPlaySong(0); return; }
@@ -2115,34 +2265,70 @@
             lyricsBox.classList.toggle('show');
             lyricsToggleBtn.classList.toggle('active');
             if (lyricsBox.classList.contains('show')) {
-                lyricsText.scrollTop = 0;
+                const song = songs[currentSongIndex];
+                const introDelay = (song && typeof song.intro === 'number') ? song.intro : 20;
+                if (audio.currentTime <= introDelay) {
+                    resetLyricsToCenter();
+                } else {
+                    requestAnimationFrame(highlightCenterLyricLine);
+                }
             }
         }
 
         audio.addEventListener('timeupdate', () => {
             if (audio.duration) {
-                progressBar.value = (audio.currentTime / audio.duration) * 100;
+                const progress = audio.currentTime / audio.duration;
+                progressBar.value = progress * 100;
                 currentTimeEl.innerText = formatTime(audio.currentTime);
                 durationEl.innerText = formatTime(audio.duration);
+
+                if (lyricsBox.classList.contains('show') && !audio.paused && !isUserScrollingLyrics) {
+                    const song = songs[currentSongIndex];
+                    const introDelay = (song && typeof song.intro === 'number') ? song.intro : 20;
+                    const outroBuffer = 8;
+
+                    const lineEls = lyricsText.querySelectorAll('.lyric-line');
+                    if (lineEls.length > 0 && lyricsText.clientHeight > 0) {
+                        const boxCenter = lyricsText.clientHeight / 2;
+                        const firstLine = lineEls[0];
+                        const lastLine = lineEls[lineEls.length - 1];
+
+                        const startScroll = Math.max(0, (firstLine.offsetTop + firstLine.offsetHeight / 2) - boxCenter);
+                        const endScroll = Math.max(startScroll, (lastLine.offsetTop + lastLine.offsetHeight / 2) - boxCenter);
+
+                        if (audio.currentTime <= introDelay) {
+                            lyricsText.scrollTop = startScroll;
+                        } else {
+                            const singingDuration = Math.max(10, audio.duration - introDelay - outroBuffer);
+                            const singingProgress = Math.min(1, Math.max(0, (audio.currentTime - introDelay) / singingDuration));
+                            lyricsText.scrollTop = startScroll + ((endScroll - startScroll) * singingProgress);
+                        }
+                        highlightCenterLyricLine();
+                    }
+                }
             }
         });
-        progressBar.addEventListener('input', () => { if (audio.duration) { audio.currentTime = (progressBar.value / 100) * audio.duration; } });
+
+        progressBar.addEventListener('input', () => {
+            if (audio.duration) audio.currentTime = (progressBar.value / 100) * audio.duration;
+        });
+
         audio.addEventListener('ended', () => {
-            if (repeatMode === 'all') {
-                nextSong();
-            } else if (repeatMode === 'off') {
-                if (currentSongIndex < songs.length - 1) { nextSong(); }
-                else { playPauseBtn.innerText = '▶'; }
+            if (repeatMode === 'all') nextSong();
+            else if (repeatMode === 'off') {
+                if (currentSongIndex < songs.length - 1) nextSong();
+                else playPauseBtn.innerText = '▶';
             }
         });
-        function formatTime(s) { const m = Math.floor(s / 60); const sc = Math.floor(s % 60); return m + ':' + (sc < 10 ? '0' : '') + sc; }
+
+        function formatTime(s) {
+            const m = Math.floor(s / 60);
+            const sc = Math.floor(s % 60);
+            return m + ':' + (sc < 10 ? '0' : '') + sc;
+        }
 
         renderDrawer();
         renderSongList();
-    </script>
-</body>
-</html>
-
     </script>
 </body>
 </html>
