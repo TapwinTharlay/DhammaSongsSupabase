@@ -355,6 +355,71 @@
             color: var(--brown-dark);
             white-space: pre-line;
         }
+        /* ဖုန်းမျက်နှာပြင်တွင် ခေါင်းစဉ်နှင့် ပိတ်ရန်ခလုတ် တစ်တန်းတည်း ဖြစ်စေရန် */
+        .about-box .lyrics-header {
+            gap: 8px;
+            flex-wrap: nowrap;
+        }
+        .about-box .lyrics-title {
+            font-size: 0.92rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .about-box .close-lyrics-btn {
+            white-space: nowrap;
+            flex-shrink: 0;
+            padding: 5px 10px;
+        }
+
+        /* လိုဂိုပုံကို ပိုကြီးစေပြီး နှိပ်၍ရကြောင်း သိသာစေရန် */
+        .creator-logo {
+            width: 115px !important;
+            height: 115px !important;
+            cursor: zoom-in;
+            transition: transform 0.2s ease;
+        }
+        .creator-logo:active {
+            transform: scale(0.95);
+        }
+
+        /* လိုဂိုပုံ နှိပ်လိုက်ပါက မျက်နှာပြင်အပြည့် အကျယ်ချဲ့ပြသည့် အကွက် */
+        .img-zoom-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(4px);
+            z-index: 80;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .img-zoom-overlay.show {
+            display: flex;
+        }
+        .img-zoom-overlay img {
+            max-width: 92%;
+            max-height: 75vh;
+            border-radius: 16px;
+            border: 3px solid var(--primary-gold);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            object-fit: contain;
+            background: #ffffff;
+        }
+        .img-zoom-close {
+            margin-top: 18px;
+            background: var(--primary-gold);
+            color: #ffffff;
+            border: none;
+            padding: 8px 22px;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
 	</style>
 </head>
 <body>
@@ -367,7 +432,7 @@
         <ul class="drawer-list" id="drawerList"></ul>
     </nav>
 
-        <header>
+     <header>
         <button class="menu-btn" onclick="openDrawer()">☰</button>
         <div class="header-text">
             <h1>🪷 ဓမ္မတေးသီချင်းများ</h1>
@@ -409,9 +474,9 @@
                 <span class="lyrics-title">ℹ️ App ဖန်တီးသူ အကြောင်းအရာ</span>
                 <button class="close-lyrics-btn" onclick="toggleAbout()">ပိတ်ရန် ✕</button>
             </div>
-            <div class="about-content">
+        <div class="about-content">
                 <!-- အောက်ပါ src="..." နေရာတွင် သင်၏ လိုဂိုပုံ Link (Supabase/GitHub Image URL) ကို အစားထိုးထည့်ပါ -->
-                <img src="https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/MyLogoPhoto/photo_2026-12-09_11-55-52.jpg" alt="Creator Logo" class="creator-logo">
+                <img src="https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/MyLogoPhoto/photo_2026-12-09_11-55-52.jpg" alt="Creator Logo" class="creator-logo" onclick="openLogoZoom(this.src)">
                 <div class="creator-name">ဓမ္မတေးသီချင်းများ (App ဖန်တီးသူ)</div>
                 <div class="creator-desc">ဗုဒ္ဓဘာသာဝင် သူတော်စင်အပေါင်း စိတ်အေးချမ်းသာစွာ ဓမ္မတေးသီချင်းများကို နာယူကြည်ညိုနိုင်ရန်၊ လိုအပ်သည့်အခါ ဓမ္မတေးသီချင်းများ ရှာရလွယ်ကူစေရန် ရည်ရွယ်၍ အတတ်နိုင်ဆုံး စုစည်းကာ ဤ Application ကို ဖန်တီးပူဇော်ထားပါသည်။
 				ဓမ္မတေးသီချင်းအများစုသည် https://www.dhammaransi.com/ မှ ပြန်လည် မျှဝေခြင်းဖြစ်သည့်အတွက် မူရင်းစုစည်းပေးသည့် အရှင်မြတ်အားလည်း မူပိုင်ခွင့် ပေးပါသည်။
@@ -425,7 +490,11 @@ B.A(Hons;),M.A(Buddhism)
 		တောင်တန်းသာသနာပြု(ဗဟို)ကျောင်းတိုက်၊ တာချီလိတ်မြို့</div>
             </div>
         </div>
-
+        <!-- လိုဂိုပုံ နှိပ်ကြည့်ပါက အကျယ်ချဲ့ပြသရန် အကွက် -->
+        <div class="img-zoom-overlay" id="logoZoomModal" onclick="closeLogoZoom()">
+            <img id="zoomedLogoImg" src="" alt="Full Logo">
+            <button class="img-zoom-close" onclick="closeLogoZoom()">ပိတ်ရန် ✕</button>
+        </div>
     <div class="player-bar">
         <div class="now-playing" id="nowPlaying">သီချင်းရွေးချယ်ပါ</div>
         <div class="now-artist" id="nowArtist">ဓမ္မတေးသံစဉ်</div>
@@ -2759,6 +2828,15 @@ B.A(Hons;),M.A(Buddhism)
                 prompt('အောက်ပါ စာသားများကို Select မှတ်ပြီး Copy ကူးယူပါ:', resultText);
             }
         }
+        function openLogoZoom(imgSrc) {
+            document.getElementById('zoomedLogoImg').src = imgSrc;
+            document.getElementById('logoZoomModal').classList.add('show');
+        }
+
+        function closeLogoZoom() {
+            document.getElementById('logoZoomModal').classList.remove('show');
+        }
+
     </script>
 </body>
 </html>
