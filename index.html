@@ -264,7 +264,97 @@
             color: #1e8e3e;
             font-weight: bold;
         }
+        /* ညာဘက်အပေါ်ထောင့်မှ App ဖန်တီးသူ အချက်အလက် ခလုတ် */
+        .about-btn {
+            position: absolute;
+            right: 15px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: #ffffff;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 1.15rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
 
+        /* Favorite ခလုတ် */
+        .fav-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: var(--bg-cream);
+            border: 1px solid var(--border-soft);
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: transform 0.15s;
+        }
+        .fav-btn.active {
+            background-color: #fce8e6;
+            border-color: #ea4335;
+        }
+        .fav-btn:active {
+            transform: scale(0.9);
+        }
+
+        /* App ဖန်တီးသူ လိုဂိုနှင့် စာသားပြသည့် အကွက် (About Box) */
+        .about-box {
+            position: fixed;
+            top: 82px;
+            bottom: 165px;
+            left: 12px;
+            right: 12px;
+            max-width: 576px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.98);
+            padding: 18px 16px;
+            border-radius: 20px;
+            border: 1.5px solid var(--primary-gold);
+            box-shadow: 0 8px 30px rgba(74, 59, 44, 0.25);
+            display: none;
+            flex-direction: column;
+            z-index: 35;
+        }
+        .about-box.show {
+            display: flex;
+        }
+        .about-content {
+            overflow-y: auto;
+            flex: 1;
+            text-align: center;
+            padding: 10px 6px;
+            line-height: 1.8;
+            color: var(--brown-dark);
+        }
+        .creator-logo {
+            width: 88px;
+            height: 88px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2.5px solid var(--primary-gold);
+            box-shadow: 0 4px 12px rgba(181, 137, 56, 0.25);
+            margin: 6px auto 12px;
+            display: block;
+            background-color: var(--gold-light);
+        }
+        .creator-name {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--primary-gold);
+            margin-bottom: 8px;
+        }
+        .creator-desc {
+            font-size: 0.92rem;
+            color: var(--brown-dark);
+            white-space: pre-line;
+        }
 	</style>
 </head>
 <body>
@@ -277,12 +367,13 @@
         <ul class="drawer-list" id="drawerList"></ul>
     </nav>
 
-    <header>
+        <header>
         <button class="menu-btn" onclick="openDrawer()">☰</button>
         <div class="header-text">
             <h1>🪷 ဓမ္မတေးသီချင်းများ</h1>
             <p>စိတ်အေးချမ်းသာစွာ နာယူမှတ်သားနိုင်ပါသည်</p>
         </div>
+        <button class="about-btn" onclick="toggleAbout()" title="ဖန်တီးသူ အကြောင်းအရာ">ℹ️</button>
     </header>
 
     <div class="container">
@@ -291,7 +382,7 @@
 
         <ul class="song-list" id="songList"></ul>
 
-                <div class="lyrics-box" id="lyricsBox">
+            <div class="lyrics-box" id="lyricsBox">
             <div class="lyrics-header">
                 <span class="lyrics-title">📜 သီချင်းစာသား</span>
                 <div>
@@ -310,6 +401,27 @@
                     <button class="sync-sub-btn" onclick="resetRecordedStamps()">🔄 ပြန်စရန်</button>
                     <button class="sync-sub-btn sync-copy-btn" onclick="copyStampedLyrics()">📋 Copy ကူးရန်</button>
                 </div>
+            </div>
+        </div>
+        <!-- App ဖန်တီးသူ လိုဂိုနှင့် စာသားပြသရန် အကွက် -->
+        <div class="about-box" id="aboutBox">
+            <div class="lyrics-header">
+                <span class="lyrics-title">ℹ️ App ဖန်တီးသူ အကြောင်းအရာ</span>
+                <button class="close-lyrics-btn" onclick="toggleAbout()">ပိတ်ရန် ✕</button>
+            </div>
+            <div class="about-content">
+                <!-- အောက်ပါ src="..." နေရာတွင် သင်၏ လိုဂိုပုံ Link (Supabase/GitHub Image URL) ကို အစားထိုးထည့်ပါ -->
+                <img src="https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/MyLogoPhoto/photo_2026-12-09_11-55-52.jpg" alt="Creator Logo" class="creator-logo">
+                <div class="creator-name">ဓမ္မတေးသီချင်းများ (App ဖန်တီးသူ)</div>
+                <div class="creator-desc">ဗုဒ္ဓဘာသာဝင် သူတော်စင်အပေါင်း စိတ်အေးချမ်းသာစွာ ဓမ္မတေးသီချင်းများကို နာယူကြည်ညိုနိုင်ရန်၊ လိုအပ်သည့်အခါ ဓမ္မတေးသီချင်းများ ရှာရလွယ်ကူစေရန် ရည်ရွယ်၍ အတတ်နိုင်ဆုံး စုစည်းကာ ဤ Application ကို ဖန်တီးပူဇော်ထားပါသည်။
+				ဓမ္မတေးသီချင်းအများစုသည် https://www.dhammaransi.com/ မှ ပြန်လည် မျှဝေခြင်းဖြစ်သည့်အတွက် မူရင်းစုစည်းပေးသည့် အရှင်မြတ်အားလည်း မူပိုင်ခွင့် ပေးပါသည်။
+
+အရှင်အဂ္ဂဓမ္မ
+သာသနဓဇဓမ္မာစရိယ၊
+သာသနတက္ကသီလမဟာဓမ္မာစရိယ(မန္တလေး-နပသ)
+B.A(Hons;),M.A(Buddhism)
+ဖုန်းနံပါတ် = 09-259017401
+		= 09-668656006</div>
             </div>
         </div>
 
@@ -2048,6 +2160,7 @@
 		        const categories = [
             "အားလုံး",
             "📥 ဒေါင်းလော့ဆွဲထားသော သီချင်းများ",
+			"❤️ နှစ်သက်ရာ သီချင်းများ",
             "ဗုဒ္ဓမေတ္တာပန်း",
             "ကြည်နူးဖွယ် နံနက်ခင်းအဖွင့်",
             "ငါးမျိုး သမ္ဗုဒ္ဓေ",
@@ -2190,15 +2303,16 @@
                 const isSelected = cat === currentCategory;
                 li.className = 'drawer-item' + (isSelected ? ' active' : '');
                 const label = cat === 'အားလုံး' ? 'အမျိုးအစား အားလုံး (All)' : cat;
-                const dotIcon = isSelected ? '✓' : (cat.startsWith('📥') ? '📥' : '🪷');
-                li.innerHTML = '<span class="drawer-dot">' + dotIcon + '</span><span>' + label + '</span>';
-                li.onclick = () => {
-                    currentCategory = cat;
-                    document.getElementById('activeCatBadge').innerText = (cat.startsWith('📥') ? '' : '📂 ') + label;
-                    renderDrawer();
-                    applyFilters();
-                    closeDrawer();
-                };
+                const dotIcon = isSelected ? '✓' : (cat.startsWith('📥') ? '📥' : (cat.startsWith('❤️') ? '❤️' : '🪷'));
+             li.innerHTML = '<span class="drawer-dot">' + dotIcon + '</span><span>' + label + '</span>';
+             li.onclick = () => {
+                 currentCategory = cat;
+                 const hasEmoji = cat.startsWith('📥') || cat.startsWith('❤️');
+                 document.getElementById('activeCatBadge').innerText = (hasEmoji ? '' : '📂 ') + label;
+                 renderDrawer();
+                 applyFilters();
+                 closeDrawer();
+             };
                 drawerList.appendChild(li);
             });
         }
@@ -2223,13 +2337,41 @@
             }, 250);
         }
 
+                let favoriteUrls = JSON.parse(localStorage.getItem('dhammaFavorites') || '[]');
+
+        function toggleFavorite(url) {
+            const idx = favoriteUrls.indexOf(url);
+            if (idx === -1) {
+                favoriteUrls.push(url);
+            } else {
+                favoriteUrls.splice(idx, 1);
+            }
+            localStorage.setItem('dhammaFavorites', JSON.stringify(favoriteUrls));
+            applyFilters();
+        }
+
+        function toggleAbout() {
+            const aboutBox = document.getElementById('aboutBox');
+            aboutBox.classList.toggle('show');
+            if (aboutBox.classList.contains('show')) {
+                lyricsBox.classList.remove('show');
+                lyricsToggleBtn.classList.remove('active');
+            }
+        }
+
         function applyFilters() {
             const keyword = document.getElementById('searchInput').value.toLowerCase();
             const filtered = songs.filter(song => {
                 let matchesCategory = false;
-                if (currentCategory === 'အားလုံး') matchesCategory = true;
-                else if (currentCategory === '📥 ဒေါင်းလော့ဆွဲထားသော သီချင်းများ') matchesCategory = !!downloadedMap[song.url];
-                else matchesCategory = (song.category === currentCategory);
+                if (currentCategory === 'အားလုံး') {
+                    matchesCategory = true;
+                } else if (currentCategory === '📥 ဒေါင်းလော့ဆွဲထားသော သီချင်းများ') {
+                    matchesCategory = !!downloadedMap[song.url];
+                } else if (currentCategory === '❤️ နှစ်သက်ရာ သီချင်းများ') {
+                    matchesCategory = favoriteUrls.includes(song.url);
+                } else {
+                    matchesCategory = (song.category === currentCategory);
+                }
                 const matchesSearch = song.title.toLowerCase().includes(keyword) || song.artist.toLowerCase().includes(keyword);
                 return matchesCategory && matchesSearch;
             });
@@ -2247,6 +2389,7 @@
                 const isActive = originalIndex === currentSongIndex && audio.src !== '';
                 const isDownloaded = !!downloadedMap[song.url];
                 const isDownloading = !!downloadingUrls[song.url];
+                const isFav = favoriteUrls.includes(song.url);
 
                 const li = document.createElement('li');
                 li.className = 'song-item' + (isActive ? ' active' : '');
@@ -2261,7 +2404,18 @@
                         '<p>' + song.artist + offlineBadge + '</p>' +
                     '</div>';
                 clickableDiv.onclick = () => loadAndPlaySong(originalIndex);
-				                const dlBtn = document.createElement('button');
+
+                // Favorite (အသည်းပုံ) ခလုတ်
+                const favBtn = document.createElement('button');
+                favBtn.className = 'fav-btn' + (isFav ? ' active' : '');
+                favBtn.innerText = isFav ? '❤️' : '🤍';
+                favBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    toggleFavorite(song.url);
+                };
+
+                // Download ခလုတ်
+                const dlBtn = document.createElement('button');
                 dlBtn.className = 'download-btn' + (isDownloaded ? ' downloaded' : '');
                 dlBtn.innerText = isDownloading ? '⏳' : (isDownloaded ? '✓' : '⬇');
                 dlBtn.onclick = (e) => {
@@ -2270,12 +2424,13 @@
                 };
 
                 li.appendChild(clickableDiv);
+                li.appendChild(favBtn);
                 li.appendChild(dlBtn);
                 songListEl.appendChild(li);
             });
         }
 
-                let smoothScrollAnimId = null;
+        let smoothScrollAnimId = null;
         let parsedLyricsData = []; // { time: seconds | null, text: string }
         let isSyncedLyrics = false;
         let lastActiveSyncIndex = -1;
