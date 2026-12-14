@@ -94,6 +94,11 @@
         .modal-btn { flex: 1; padding: 10px; border-radius: 12px; font-size: 0.9rem; font-weight: bold; cursor: pointer; border: none; }
         .modal-cancel { background: var(--bg-cream); color: var(--brown-dark); border: 1px solid var(--border-soft); }
         .modal-confirm { background: linear-gradient(135deg, #c59b48, #9e7326); color: #ffffff; }
+		        /* သီချင်းရှာနေချိန်တွင် Player Bar ကို ခေတ္တဖျောက်ထားရန် */
+        .player-bar.hidden {
+            display: none !important;
+        }
+
 	</style>
 </head>
 <body>
@@ -115,7 +120,7 @@
     </header>
 
     <div class="container">
-        <input type="text" class="search-box" id="searchInput" placeholder="🔍 သီချင်းခေါင်းစဉ် ရှာဖွေရန်..." onkeyup="applyFilters()">
+        <input type="text" class="search-box" id="searchInput" placeholder="🔍 သီချင်းခေါင်းစဉ် ရှာဖွေရန်..." onfocus="hidePlayerForSearch()" onblur="showPlayerAfterSearch()" onkeyup="applyFilters()">
         <div class="active-cat-badge" id="activeCatBadge">📂 အမျိုးအစား အားလုံး (All)</div>
 
         <ul class="song-list" id="songList"></ul>
@@ -1990,7 +1995,21 @@
             });
         }
 
+                function hidePlayerForSearch() {
+            document.querySelector('.player-bar').classList.add('hidden');
+        }
+
+        function showPlayerAfterSearch() {
+            setTimeout(() => {
+                document.querySelector('.player-bar').classList.remove('hidden');
+            }, 250);
+        }
+
         function loadAndPlaySong(index) {
+            // သီချင်းရွေးဖွင့်လိုက်ပါက Player Bar ကို ပြန်ဖော်ပေးမည်
+            document.querySelector('.player-bar').classList.remove('hidden');
+            document.getElementById('searchInput').blur();
+
             currentSongIndex = index;
             const song = songs[index];
             audio.src = downloadedMap[song.url] ? downloadedMap[song.url] : song.url;
