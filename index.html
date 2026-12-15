@@ -465,6 +465,59 @@
         .song-list::-webkit-scrollbar {
             display: none;
         }
+        /* စာသားဘောက် နောက်ခံ အစိမ်းဖျော့ အရောင်ပြေး (Soft Sage/Mint Gradient) */
+        .lyrics-box {
+            background: linear-gradient(180deg, #f3f9f5 0%, #e4f1e8 50%, #f6fbf7 100%) !important;
+            border: 1.5px solid #9ab8a3 !important;
+        }
+        .lyrics-header {
+            border-bottom: 1px dashed #b8d1c0 !important;
+        }
+        .lyrics-title {
+            color: #2c5e3b !important;
+        }
+
+        /* အပေါ်ပိုင်း အလွတ်နေရာတွင် ဘုရားပုံ GIF ပြသရန် */
+        .buddha-gif-box {
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            height: calc(50% - 44px);
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .buddha-gif-box img {
+            max-height: 100%;
+            max-width: 85%;
+            border-radius: 14px;
+            object-fit: contain;
+            box-shadow: 0 4px 14px rgba(44, 94, 59, 0.15);
+            border: 1.5px solid rgba(181, 137, 56, 0.45);
+        }
+
+        /* အလယ်ဘောင်ကွက်နှင့် စာသားအရောင်များ (အစိမ်းဖျော့နောက်ခံပေါ်တွင် ထင်ရှားစေရန်) */
+        .lyrics-focus-frame {
+            background: linear-gradient(to right, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.4)) !important;
+            border-top: 1.5px solid #3c7a4f !important;
+            border-bottom: 1.5px solid #3c7a4f !important;
+            box-shadow: 0 2px 10px rgba(44, 94, 59, 0.08);
+        }
+        .lyric-line {
+            color: #4f6d58 !important; /* အောက်ဘက်မှ စာကြောင်းများ (အစိမ်းရင့်ဖျော့) */
+        }
+        .lyric-line.sung {
+            opacity: 0 !important; /* ဘုရားပုံ GIF နှင့် မထပ်စေရန် အပေါ်ရောက်သည်နှင့် ဖျောက်မည် */
+        }
+        .lyric-line.active-line {
+            color: #163b22 !important; /* အလယ်ဘောင်ကွက်ထဲမှ စာကြောင်း (အစိမ်းရင့်ရင့် ထင်ရှားစွာ) */
+            text-shadow: 0 0 0.5px #163b22 !important;
+            opacity: 1 !important;
+        }
 	</style>
 </head>
 <body>
@@ -500,7 +553,11 @@
                     <button class="close-lyrics-btn" onclick="toggleLyrics()">ပိတ်ရန် ✕</button>
                 </div>
             </div>
-            <div class="lyrics-viewport">
+                <div class="lyrics-viewport">
+                <!-- အပေါ်ပိုင်း အလွတ်နေရာတွင် ပေါ်နေမည့် ဘုရားပုံ GIF -->
+                <div class="buddha-gif-box">
+                    <img src="https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/MyLogoPhoto/698793872223be2ae8eb4c08c9916cc1.gif" alt="Buddha Image">
+                </div>
                 <div class="lyrics-focus-frame"></div>
                 <div id="lyricsText">သီချင်းတစ်ပုဒ်ကို ရွေးချယ်ပါ...</div>
             </div>
