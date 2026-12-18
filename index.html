@@ -336,10 +336,12 @@ B.A(Hons;),M.A(Buddhism)
         </div>
     </div>
 
-        <script>
-        let songs = JSON.parse(localStorage.getItem('dhammaCachedSongsList') || '[]');
-
             <script>
+        const PROJECT_REF = "uflvfuaqetyuncbiqoar";
+        const API_BASE = "https://" + PROJECT_REF + ".supabase.co/rest/v1/dhamma_songs";
+        const CATS_API = "https://" + PROJECT_REF + ".supabase.co/rest/v1/dhamma_categories";
+        const API_KEY = "sb_publishable_erx5bj6MsBwvmWJasYgwtw_0O2zO13i";
+
         let songs = JSON.parse(localStorage.getItem('dhammaCachedSongsList') || '[]');
 
         let categories = [
@@ -370,14 +372,9 @@ B.A(Hons;),M.A(Buddhism)
         const repeatModeBtn = document.getElementById('repeatModeBtn');
         const repeatBadge = document.getElementById('repeatBadge');
 
-        const PROJECT_REF = "uflvfuaqetyuncbiqoar";
-        const API_BASE = "https://" + PROJECT_REF + ".supabase.co/rest/v1/dhamma_songs";
-        const API_KEY = "sb_publishable_erx5bj6MsBwvmWJasYgwtw_0O2zO13i";
-
         async function fetchSongsFromSupabase() {
             try {
-                // ၁။ Admin မှ ထပ်တိုးထားသော Category အသစ်များကို အရင်ဖတ်ယူခြင်း
-                const catRes = await fetch("https://" + PROJECT_REF + ".supabase.co/rest/v1/dhamma_categories?select=name&order=id.asc", {
+                const catRes = await fetch(CATS_API + "?select=name&order=id.asc", {
                     method: "GET",
                     headers: {
                         "apikey": API_KEY,
@@ -398,7 +395,6 @@ B.A(Hons;),M.A(Buddhism)
                     });
                 }
 
-                // ၂။ သီချင်းစာရင်းများကို ဖတ်ယူခြင်း
                 const response = await fetch(API_BASE + "?select=*&order=id.asc", {
                     method: "GET",
                     headers: {
@@ -425,12 +421,13 @@ B.A(Hons;),M.A(Buddhism)
                     });
                     renderDrawer();
                     applyFilters();
-                } else if (songs.length > 0) {
+                } else {
                     renderDrawer();
                     applyFilters();
                 }
             } catch (e) {
-                if (songs.length > 0) applyFilters();
+                renderDrawer();
+                applyFilters();
             }
         }
 
@@ -1006,15 +1003,18 @@ B.A(Hons;),M.A(Buddhism)
         function closeLogoZoom() {
             document.getElementById('logoZoomModal').classList.remove('show');
         }
+
         songs.forEach(s => {
             if (s.category && !categories.includes(s.category)) {
                 categories.push(s.category);
             }
         });
+
         renderDrawer();
         if (songs.length > 0) renderSongList();
         fetchSongsFromSupabase();
     </script>
 </body>
 </html>
+
 
