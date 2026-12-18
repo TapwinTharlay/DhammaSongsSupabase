@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - ဓမ္မတေးသီချင်းများ စီမံခန့်ခွဲရန်</title>
+    <style>
+        :root {
+            --primary-gold: #b58938;
+            --gold-light: #f4ebd9;
+            --bg-cream: #faf7f2;
+            --card-white: #ffffff;
+            --brown-dark: #4a3b2c;
+            --brown-soft: #8c7864;
+            --border-soft: #e8dfd1;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pyidaungsu', sans-serif; }
+        body { background: var(--bg-cream); color: var(--brown-dark); padding-bottom: 40px; }
+        header { background: linear-gradient(135deg, #c59b48, #9e7326); color: #fff; padding: 18px 15px; text-align: center; box-shadow: 0 3px 10px rgba(74, 59, 44, 0.12); }
+        header h1 { font-size: 1.2rem; }
+        header p { font-size: 0.8rem; opacity: 0.9; margin-top: 4px; }
+
+        .container { max-width: 650px; margin: 18px auto; padding: 0 14px; }
+        .card { background: var(--card-white); border: 1px solid var(--border-soft); border-radius: 16px; padding: 18px; margin-bottom: 18px; box-shadow: 0 2px 8px rgba(74, 59, 44, 0.05); }
+        .card h2 { font-size: 1.05rem; color: var(--primary-gold); margin-bottom: 14px; border-bottom: 1px dashed var(--border-soft); padding-bottom: 8px; }
+
+        label { display: block; font-size: 0.88rem; font-weight: bold; margin-bottom: 5px; color: var(--brown-dark); }
+        input, select, textarea { width: 100%; padding: 10px 12px; margin-bottom: 13px; border: 1px solid var(--border-soft); border-radius: 10px; font-size: 0.92rem; background: #fff; color: var(--brown-dark); outline: none; }
+        input:focus, select:focus, textarea:focus { border-color: var(--primary-gold); }
+        textarea { min-height: 140px; resize: vertical; line-height: 1.6; }
+
+        .btn { width: 100%; padding: 12px; border: none; border-radius: 12px; font-size: 0.95rem; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .btn-gold { background: linear-gradient(135deg, #c59b48, #9e7326); color: #fff; box-shadow: 0 3px 8px rgba(181, 137, 56, 0.3); }
+        .btn-gold:active { transform: scale(0.98); }
+        .btn-outline { background: var(--bg-cream); color: var(--brown-dark); border: 1px solid var(--border-soft); margin-top: 8px; }
+        .btn-green { background: #1e8e3e; color: #fff; }
+
+        .song-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px; border: 1px solid var(--border-soft); border-radius: 12px; margin-bottom: 9px; background: var(--bg-cream); }
+        .song-row-info { overflow: hidden; flex: 1; }
+        .song-row-info h4 { font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .song-row-info p { font-size: 0.78rem; color: var(--brown-soft); margin-top: 2px; }
+        .row-actions { display: flex; gap: 6px; flex-shrink: 0; }
+        .sm-btn { padding: 6px 10px; border-radius: 8px; border: none; font-size: 0.78rem; font-weight: bold; cursor: pointer; }
+        .edit-btn { background: var(--gold-light); color: var(--primary-gold); border: 1px solid var(--primary-gold); }
+        .del-btn { background: #fce8e6; color: #d93025; border: 1px solid #f5c6cb; }
+
+        .pin-overlay { position: fixed; inset: 0; background: var(--bg-cream); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .pin-box { background: #fff; border: 1.5px solid var(--primary-gold); border-radius: 20px; padding: 26px 20px; max-width: 340px; width: 100%; text-align: center; box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+        .pin-box h2 { color: var(--primary-gold); margin-bottom: 8px; font-size: 1.15rem; }
+        .pin-box p { font-size: 0.85rem; color: var(--brown-soft); margin-bottom: 16px; }
+        .pin-input { text-align: center; font-size: 1.3rem; letter-spacing: 6px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="pin-overlay" id="pinOverlay">
+        <div class="pin-box">
+            <h2>🔐 Admin ဝင်ရောက်ရန်</h2>
+            <p>စီမံခန့်ခွဲသူ PIN နံပါတ် ရိုက်ထည့်ပါ</p>
+            <input type="password" id="pinInput" class="pin-input" maxlength="8" placeholder="••••" onkeyup="if(event.key==='Enter') checkPin()">
+            <button class="btn btn-gold" onclick="checkPin()">ဝင်မည်</button>
+        </div>
+    </div>
+
+    <header>
+        <h1>🪷 ဓမ္မတေးသီချင်းများ (Admin Panel)</h1>
+        <p>သီချင်းအသစ်များ ထည့်သွင်း၊ ပြင်ဆင်၊ စီမံခန့်ခွဲရန်</p>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <h2 id="formHeading">➕ ဓမ္မတေးသီချင်း အသစ်ထည့်ရန်</h2>
+            <input type="hidden" id="editSongId">
+
+            <label>ခေါင်းစဉ်အမျိုးအစား (Category) *</label>
+            <select id="songCategory"></select>
+
+            <label>သီချင်းခေါင်းစဉ် (Title) *</label>
+            <input type="text" id="songTitle" placeholder="ဥပမာ - ဒိသာဖရဏမေတ္တာပွားပုံ">
+
+            <label>အဆိုတော် / ဝတ်အဖွဲ့ (Artist)</label>
+            <input type="text" id="songArtist" value="ဓမ္မတေးသံစဉ်" placeholder="ဥပမာ - စိုးစန္ဒာထွန်း">
+
+            <label>အသံဖိုင် Link (ImageKit / Internet Archive / Supabase URL) *</label>
+            <input type="url" id="songUrl" placeholder="https://imagekit.io">
+
+            <label>Intro စက္ကန့် (Timestamp မပါသော စာသားများအတွက် - ပုံမှန် 20)</label>
+            <input type="number" id="songIntro" value="20" min="0" max="300">
+
+            <label>သီချင်းစာသား (Lyrics - LRC အချိန်မှတ်ပါလျှင် ပိုကောင်းပါသည်)</label>
+            <textarea id="songLyrics" placeholder="[00:08.50] အရှေ့အရပ်၌ရှိသော အနန္တစကြာဝဠာ..."></textarea>
+
+            <button class="btn btn-gold" id="saveBtn" onclick="saveSong()">💾 Database ထဲ သိမ်းဆည်းမည်</button>
+            <button class="btn btn-outline" id="cancelEditBtn" style="display:none;" onclick="resetForm()">✕ ပြင်ဆင်ခြင်း ရပ်နားမည်</button>
+        </div>
+
+        <div class="card">
+            <h2>📦 မူရင်းဖိုင်ထဲမှ သီချင်းဟောင်းများ တစ်ခါတည်း ထည့်သွင်းရန်</h2>
+            <p style="font-size:0.83rem; color:var(--brown-soft); margin-bottom:10px; line-height:1.5;">
+                မူရင်း <b>index_7_HB15.html</b> ဖိုင်ကို ရွေးပေးလိုက်ရုံဖြင့် အထဲတွင် ထည့်ထားပြီးသား သီချင်းဟောင်းများ အားလုံးကို Supabase Database ထဲသို့ အလိုအလျောက် တစ်ခါတည်း ထည့်သွင်းပေးပါမည်။ (တစ်ကြိမ်သာ လုပ်ဆောင်ရန် လိုပါသည်)။
+            </p>
+            <input type="file" id="importHtmlFile" accept=".html,.htm" style="padding:8px;">
+            <button class="btn btn-green" onclick="importFromOldHtml()">🚀 သီချင်းဟောင်းများ အကုန်သွင်းမည်</button>
+            <p id="importStatus" style="font-size:0.85rem; margin-top:8px; font-weight:bold; color:var(--primary-gold);"></p>
+        </div>
+
+        <div class="card">
+            <h2>📜 Database ထဲရှိ သီချင်းစာရင်း (<span id="totalCount">0</span> ပုဒ်)</h2>
+            <input type="text" id="adminSearch" placeholder="🔍 သီချင်းခေါင်းစဉ် ရှာရန်..." onkeyup="renderAdminList()">
+            <div id="adminSongList">Loading...</div>
+        </div>
+    </div>
+
+    <script>
+        var ADMIN_PIN = "743221";
+        var PROJECT_REF = "uflvfuaqetyuncbiqoar";
+        var API_BASE = "https://" + PROJECT_REF + ".supabase.co/rest/v1/dhamma_songs";
+        var API_KEY = "sb_publishable_erx5bj6MsBwvmWJasYgwtw_0O2zO13i";
+        var allSongs = [];
+
+        function getHeaders(extra) {
+            var h = {
+                "apikey": API_KEY,
+                "Authorization": "Bearer " + API_KEY,
+                "Content-Type": "application/json"
+            };
+            if (extra) {
+                for (var k in extra) { h[k] = extra[k]; }
+            }
+            return h;
+        }
+
+        var categories = [
+            "ဗုဒ္ဓမေတ္တာပန်း",
+            "ကြည်နူးဖွယ် နံနက်ခင်းအဖွင့်",
+            "ငါးမျိုး သမ္ဗုဒ္ဓေ",
+            "အနန္တဝေနေယျမေတ္တာပို့",
+            "ရွှေလာဘ်တံခါးကြီးဖွင့်ပါဦး",
+            "ဗုဒ္ဓတေးများ - ဟေမာနေဝင်း",
+            "ဗောဓိရွှေကျောင်း - ဒေါ်မာမာအေး",
+            "မြတ်ဗုဒ္ဓ အခါတော်နေ့များ ဓမ္မဂီတ - ဒေါ်ရီရီသန့် ၊ ဒေါ်ဝင်းဝင်းအောင်",
+            "အလှူတော်မင်္ဂလာ",
+            "တေဘုမ္မာရှင်တမ်း",
+            "မြတ်စွာဗုဒ္ဓ သတ္တဌာန",
+            "ဓမ္မပူဇာတေးအလင်္ကာ အပိုင်း(၁) (ယဉ်ကျေးမှုဝန်ကြီးဌာန)",
+            "မဟာဗုဒ္ဓဝင်",
+            "အောင်ကျက်သရေဆောင် မင်္ဂလာတေးများ - စိုးစန္ဒာထွန်း",
+            "ဓမ္မစကြာပူဇာတေး - ဒေါ်မာမာအေး",
+            "နှစ်ကျိပ်ရှစ်ဆူ - ဒေါ်မာမာအေး",
+            "ဖူးမျှော်ကန်တော့ပါ၏ ဘုရား - ငြိမ်းငြိမ်းအိ၊ရာဇာဝင်းတင့်၊မေဆွိ၊သုမောင်",
+            "မင်္ဂလာဗြော - ဒေါ်မာမာအေး၊စန္ဒရား ထိပ်တင်ဝင်း ၊ရွာစားကျော် စိန်စတင်း",
+            "ဂုဏ်တော်တစ်ထောင် - ဒေါ်တင်တင်မြ",
+            "မင်္ဂလာရှိသောတေးများ - ရာဇာဝင်းတင့်၊နီနီဝင်းရွှေ",
+            "မဟာမုနိ တုမရှိ - ရာဇာဝင်းတင့်၊ရန်အောင်၊ရဲကိုကို၊ရေနံ့သာမောင်ကျော်ကိုကိုမြတ်၊ တင်တင်မြ၊မိမိဝင်းမေ၊သီတာခိုင်၊နှင်းတင်ဇာမော်",
+            "ကထိန်ပွဲတော်လက်ရွေးစင်တေးသီချင်းများ",
+            "နေ့စဉ်ချမ်းသာ တေးပတ္ထနာ",
+            "မဟာရန်ကုန် တန်ခိုးကြီးဘုရားစေတီပုထိုးများ"
+        ];
+
+        function checkPin() {
+            var val = document.getElementById('pinInput').value;
+            if (val === ADMIN_PIN) {
+                document.getElementById('pinOverlay').style.display = 'none';
+                initAdmin();
+            } else {
+                alert("❌ PIN နံပါတ် မှားယွင်းနေပါသည်");
+            }
+        }
+
+        function initAdmin() {
+            var catSelect = document.getElementById('songCategory');
+            catSelect.innerHTML = categories.map(function(c) {
+                return '<option value="' + c + '">' + c + '</option>';
+            }).join('');
+            fetchSongs();
+        }
+
+        async function fetchSongs() {
+            try {
+                var response = await fetch(API_BASE + "?select=*&order=id.asc", {
+                    method: "GET",
+                    headers: getHeaders()
+                });
+                if (!response.ok) {
+                    var errText = await response.text();
+                    alert("Database ချိတ်ဆက်မှု အမှား: " + errText);
+                    return;
+                }
+                allSongs = await response.json();
+                document.getElementById('totalCount').innerText = allSongs.length;
+                renderAdminList();
+            } catch (err) {
+                alert("အင်တာနက် ချိတ်ဆက်မှု အခက်အခဲရှိနေပါသည်: " + err.message);
+            }
+        }
+
+        function renderAdminList() {
+            var kw = document.getElementById('adminSearch').value.toLowerCase();
+            var listEl = document.getElementById('adminSongList');
+            var filtered = allSongs.filter(function(s) {
+                return s.title.toLowerCase().includes(kw) ||
+                    (s.artist && s.artist.toLowerCase().includes(kw)) ||
+                    s.category.toLowerCase().includes(kw);
+            });
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = '<p style="text-align:center; color:var(--brown-soft); padding:15px;">သီချင်းစာရင်း မရှိသေးပါ</p>';
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(function(song) {
+                return '<div class="song-row">' +
+                    '<div class="song-row-info">' +
+                        '<h4>' + song.title + '</h4>' +
+                        '<p>' + (song.artist || 'ဓမ္မတေးသံစဉ်') + ' • [' + song.category + ']</p>' +
+                    '</div>' +
+                    '<div class="row-actions">' +
+                        '<button class="sm-btn edit-btn" onclick="editSong(' + song.id + ')">✏️ ပြင်မည်</button>' +
+                        '<button class="sm-btn del-btn" onclick="deleteSong(' + song.id + ')">🗑️</button>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+        }
+
+        async function saveSong() {
+            var editId = document.getElementById('editSongId').value;
+            var category = document.getElementById('songCategory').value;
+            var title = document.getElementById('songTitle').value.trim();
+            var artist = document.getElementById('songArtist').value.trim() || 'ဓမ္မတေးသံစဉ်';
+            var url = document.getElementById('songUrl').value.trim();
+            var intro = parseInt(document.getElementById('songIntro').value, 10) || 20;
+            var lyrics = document.getElementById('songLyrics').value.trim();
+
+            if (!title || !url) {
+                alert("⚠️ သီချင်းခေါင်းစဉ် နှင့် အသံဖိုင် Link တို့ကို မဖြစ်မနေ ဖြည့်သွင်းပါ။");
+                return;
+            }
+
+            var btn = document.getElementById('saveBtn');
+            btn.disabled = true;
+            btn.innerText = "⏳ သိမ်းဆည်းနေပါသည်...";
+
+            var payload = { title: title, artist: artist, category: category, url: url, lyrics: lyrics, intro: intro };
+            var targetUrl = editId ? (API_BASE + "?id=eq." + editId) : API_BASE;
+            var method = editId ? "PATCH" : "POST";
+
+            try {
+                var response = await fetch(targetUrl, {
+                    method: method,
+                    headers: getHeaders({ "Prefer": "return=minimal" }),
+                    body: JSON.stringify(payload)
+                });
+                btn.disabled = false;
+                btn.innerText = "💾 Database ထဲ သိမ်းဆည်းမည်";
+
+                if (!response.ok) {
+                    var errText = await response.text();
+                    alert("❌ Error: " + errText);
+                } else {
+                    alert(editId ? "✅ ပြင်ဆင်သိမ်းဆည်းပြီးပါပြီ!" : "✅ သီချင်းအသစ် ထည့်သွင်းပြီးပါပြီ!");
+                    resetForm();
+                    fetchSongs();
+                }
+            } catch (err) {
+                btn.disabled = false;
+                btn.innerText = "💾 Database ထဲ သိမ်းဆည်းမည်";
+                alert("❌ Error: " + err.message);
+            }
+        }
+
+        function editSong(id) {
+            var song = allSongs.find(function(s) { return s.id === id; });
+            if (!song) return;
+            document.getElementById('editSongId').value = song.id;
+            document.getElementById('formHeading').innerText = "✏️ သီချင်းအချက်အလက် ပြင်ဆင်ရန်";
+            document.getElementById('songCategory').value = song.category;
+            document.getElementById('songTitle').value = song.title;
+            document.getElementById('songArtist').value = song.artist || 'ဓမ္မတေးသံစဉ်';
+            document.getElementById('songUrl').value = song.url;
+            document.getElementById('songIntro').value = song.intro || 20;
+            document.getElementById('songLyrics').value = song.lyrics || '';
+            document.getElementById('saveBtn').innerText = "💾 ပြင်ဆင်ချက် သိမ်းမည်";
+            document.getElementById('cancelEditBtn').style.display = "block";
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetForm() {
+            document.getElementById('editSongId').value = '';
+            document.getElementById('formHeading').innerText = "➕ ဓမ္မတေးသီချင်း အသစ်ထည့်ရန်";
+            document.getElementById('songTitle').value = '';
+            document.getElementById('songArtist').value = 'ဓမ္မတေးသံစဉ်';
+            document.getElementById('songUrl').value = '';
+            document.getElementById('songIntro').value = 20;
+            document.getElementById('songLyrics').value = '';
+            document.getElementById('saveBtn').innerText = "💾 Database ထဲ သိမ်းဆည်းမည်";
+            document.getElementById('cancelEditBtn').style.display = "none";
+        }
+
+        async function deleteSong(id) {
+            var song = allSongs.find(function(s) { return s.id === id; });
+            var title = song ? song.title : '';
+            if (!confirm('"' + title + '" ကို Database ထဲမှ ဖျက်ပစ်မည်မှာ သေချာပါသလား?')) return;
+            var response = await fetch(API_BASE + "?id=eq." + id, {
+                method: "DELETE",
+                headers: getHeaders()
+            });
+            if (!response.ok) alert("Error: " + await response.text());
+            else fetchSongs();
+        }
+
+        async function importFromOldHtml() {
+            var fileInput = document.getElementById('importHtmlFile');
+            var statusEl = document.getElementById('importStatus');
+            if (!fileInput.files.length) {
+                alert("⚠️ မူရင်း index_7_HB15.html ဖိုင်ကို အရင်ရွေးချယ်ပေးပါ။");
+                return;
+            }
+            var file = fileInput.files[0];
+            var text = await file.text();
+            var match = text.match(/const\s+songs\s*=\s*(\[[\s\S]*?\]);/);
+            if (!match) {
+                alert("❌ ရွေးထားသော ဖိုင်ထဲတွင် const songs = [...] စာရင်းကို ရှာမတွေ့ပါ။");
+                return;
+            }
+
+            try {
+                var extractedSongs = (new Function("return " + match[1]))();
+                if (!Array.isArray(extractedSongs) || extractedSongs.length === 0) {
+                    alert("❌ သီချင်းစာရင်း ဗလာဖြစ်နေပါသည်။");
+                    return;
+                }
+
+                statusEl.innerText = "⏳ သီချင်းစုစုပေါင်း " + extractedSongs.length + " ပုဒ် တွေ့ရှိပါသည်။ Supabase ထဲ ထည့်သွင်းနေပါသည်...";
+
+                var existingUrls = {};
+                allSongs.forEach(function(s) { existingUrls[s.url] = true; });
+
+                var newRows = extractedSongs
+                    .filter(function(s) { return !existingUrls[s.url]; })
+                    .map(function(s) {
+                        return {
+                            title: s.title || 'အမည်မသိ',
+                            artist: s.artist || 'ဓမ္မတေးသံစဉ်',
+                            category: s.category || 'ဗုဒ္ဓမေတ္တာပန်း',
+                            url: s.url,
+                            lyrics: s.lyrics || '',
+                            intro: typeof s.intro === 'number' ? s.intro : 20
+                        };
+                    });
+
+                if (newRows.length === 0) {
+                    statusEl.innerText = "✅ သီချင်းအားလုံး Database ထဲတွင် ရှိနှင့်ပြီးသား ဖြစ်နေပါသည်။";
+                    return;
+                }
+
+                // ဖိုင်ဆိုဒ်အရမ်းမကြီးစေရန် အပုဒ် ၅၀ စီ ခွဲ၍ သွင်းခြင်း
+                var batchSize = 50;
+                for (var i = 0; i < newRows.length; i += batchSize) {
+                    var chunk = newRows.slice(i, i + batchSize);
+                    statusEl.innerText = "⏳ သွင်းနေပါသည်... (" + Math.min(i + batchSize, newRows.length) + " / " + newRows.length + " ပုဒ်)";
+                    var response = await fetch(API_BASE, {
+                        method: "POST",
+                        headers: getHeaders({ "Prefer": "return=minimal" }),
+                        body: JSON.stringify(chunk)
+                    });
+                    if (!response.ok) {
+                        var errText = await response.text();
+                        statusEl.innerText = "❌ Error: " + errText;
+                        return;
+                    }
+                }
+
+                statusEl.innerText = "🎉 အောင်မြင်ပါသည်! သီချင်းအသစ် " + newRows.length + " ပုဒ်လုံးကို Database ထဲ ထည့်သွင်းပြီးပါပြီ။";
+                fetchSongs();
+            } catch (err) {
+                alert("❌ ဖိုင်ဖတ်ရှုရာတွင် အမှားအယွင်းရှိပါသည်: " + err.message);
+            }
+        }
+    </script>
+</body>
+</html>

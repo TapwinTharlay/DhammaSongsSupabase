@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ဓမ္မတေးသီချင်းများ</title>
+    <style>
+        :root {
+            --primary-gold: #b58938;
+            --gold-light: #f4ebd9;
+            --bg-cream: #faf7f2;
+            --card-white: #ffffff;
+            --brown-dark: #4a3b2c;
+            --brown-soft: #8c7864;
+            --border-soft: #e8dfd1;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pyidaungsu', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg-cream); color: var(--brown-dark); display: flex; flex-direction: column; min-height: 100vh; padding-bottom: 185px; }
+
+        header { background: linear-gradient(135deg, #c59b48, #9e7326); color: #ffffff; padding: 18px 15px; box-shadow: 0 3px 10px rgba(74, 59, 44, 0.12); position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: center; }
+        .menu-btn { position: absolute; left: 15px; background: rgba(255,255,255,0.2); border: none; color: #ffffff; width: 40px; height: 40px; border-radius: 50%; font-size: 1.3rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .header-text { text-align: center; }
+        header h1 { font-size: 1.2rem; font-weight: bold; }
+        header p { font-size: 0.78rem; opacity: 0.9; margin-top: 3px; }
+
+        /* Navigation Drawer */
+        .drawer-overlay { position: fixed; inset: 0; background: rgba(74, 59, 44, 0.45); backdrop-filter: blur(2px); z-index: 40; display: none; }
+        .drawer-overlay.open { display: block; }
+        .drawer { position: fixed; top: 0; left: -300px; width: 285px; height: 100vh; height: 100dvh; background: var(--bg-cream); z-index: 50; transition: left 0.3s ease; display: flex; flex-direction: column; box-shadow: 4px 0 20px rgba(74, 59, 44, 0.18); overflow: hidden; }
+        .drawer.open { left: 0; }
+        .drawer-header { background: linear-gradient(135deg, #c59b48, #9e7326); color: #fff; padding: 18px 16px; font-weight: bold; font-size: 1.02rem; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .drawer-close { background: rgba(255,255,255,0.2); border: none; color: #fff; width: 32px; height: 32px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .drawer-list { list-style: none; overflow-y: auto; flex: 1; padding: 12px; -webkit-overflow-scrolling: touch; }
+        .drawer-item { background-color: var(--card-white); border: 1px solid #e2d4bc; border-left: 4px solid #d4b475; border-radius: 12px; padding: 11px 12px; margin-bottom: 9px; font-size: 0.88rem; color: var(--brown-dark); cursor: pointer; line-height: 1.45; box-shadow: 0 2px 5px rgba(74, 59, 44, 0.04); display: flex; align-items: center; gap: 10px; transition: all 0.2s ease; }
+        .drawer-item:active { transform: scale(0.98); }
+        .drawer-item.active { background: linear-gradient(to right, #fdf6e7, #f4e6c8); border-color: var(--primary-gold); border-left: 5px solid var(--primary-gold); color: #8c6218; font-weight: bold; box-shadow: 0 3px 8px rgba(181, 137, 56, 0.18); }
+        .drawer-dot { width: 24px; height: 24px; border-radius: 50%; background-color: var(--bg-cream); border: 1px solid #e2d4bc; color: var(--primary-gold); font-size: 0.75rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .drawer-item.active .drawer-dot { background-color: var(--primary-gold); color: #ffffff; border-color: var(--primary-gold); }
+
+        .container { padding: 16px; max-width: 600px; margin: 0 auto; width: 100%; }
+        .active-cat-badge { display: inline-block; background: var(--gold-light); color: var(--primary-gold); padding: 5px 12px; border-radius: 15px; font-size: 0.82rem; font-weight: bold; margin-bottom: 12px; border: 1px solid var(--primary-gold); }
+
+        .search-box { width: 100%; padding: 11px 16px; margin-bottom: 12px; border: 1px solid var(--border-soft); border-radius: 25px; background-color: var(--card-white); color: var(--brown-dark); font-size: 0.95rem; outline: none; box-shadow: 0 2px 6px rgba(74, 59, 44, 0.04); }
+        .search-box:focus { border-color: var(--primary-gold); }
+
+        .song-list { list-style: none; }
+        .song-item { background: var(--card-white); padding: 12px 14px; margin-bottom: 10px; border-radius: 14px; border: 1px solid var(--border-soft); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .song-item.active { background-color: var(--gold-light); border-color: var(--primary-gold); }
+        .song-clickable { display: flex; align-items: center; gap: 12px; flex: 1; cursor: pointer; overflow: hidden; }
+        .song-icon { width: 42px; height: 42px; border-radius: 50%; background-color: var(--bg-cream); border: 1px solid var(--border-soft); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+        .song-item.active .song-icon { background-color: var(--primary-gold); color: #ffffff; border-color: var(--primary-gold); }
+        .song-info { overflow: hidden; }
+        .song-info h4 { font-size: 0.98rem; color: var(--brown-dark); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .song-info p { font-size: 0.8rem; color: var(--brown-soft); }
+
+        .download-btn { width: 38px; height: 38px; border-radius: 50%; background-color: var(--bg-cream); border: 1px solid var(--border-soft); color: var(--primary-gold); font-size: 1rem; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+
+        .lyrics-box {
+            position: fixed;
+            top: 82px;
+            bottom: 165px;
+            left: 12px;
+            right: 12px;
+            max-width: 576px;
+            margin: 0 auto;
+            background: linear-gradient(180deg, #f3f9f5 0%, #e4f1e8 50%, #f6fbf7 100%) !important;
+            padding: 16px 14px;
+            border-radius: 20px;
+            border: 1.5px solid #9ab8a3 !important;
+            box-shadow: 0 8px 30px rgba(74, 59, 44, 0.25);
+            display: none;
+            flex-direction: column;
+            z-index: 30;
+        }
+        .lyrics-box.show { display: flex; }
+        .lyrics-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 10px;
+            margin-bottom: 6px;
+            border-bottom: 1px dashed #b8d1c0 !important;
+            flex-shrink: 0;
+        }
+        .lyrics-title { color: #2c5e3b !important; font-size: 1.05rem; font-weight: bold; }
+        .close-lyrics-btn { background: var(--bg-cream); border: 1px solid var(--border-soft); color: var(--brown-dark); border-radius: 14px; padding: 4px 12px; font-size: 0.8rem; cursor: pointer; }
+        .lyrics-viewport { position: relative; flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+
+        .buddha-gif-box {
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            height: calc(50% - 44px);
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .buddha-gif-box img {
+            max-height: 100%;
+            max-width: 85%;
+            border-radius: 14px;
+            object-fit: contain;
+            box-shadow: 0 4px 14px rgba(44, 94, 59, 0.15);
+            border: 1.5px solid rgba(181, 137, 56, 0.45);
+        }
+
+        .lyrics-focus-frame {
+            position: absolute;
+            top: 50%;
+            left: 4px;
+            right: 4px;
+            height: 64px;
+            transform: translateY(-50%);
+            background: linear-gradient(to right, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.4)) !important;
+            border-top: 1.5px solid #3c7a4f !important;
+            border-bottom: 1.5px solid #3c7a4f !important;
+            box-shadow: 0 2px 10px rgba(44, 94, 59, 0.08);
+            border-radius: 12px;
+            pointer-events: none;
+            z-index: 1;
+        }
+        #lyricsText {
+            position: relative;
+            z-index: 2;
+            overflow-y: auto;
+            flex: 1;
+            text-align: center;
+            padding: 30px 10px 120px;
+            scroll-behavior: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+        #lyricsText::-webkit-scrollbar { display: none; }
+        .lyric-line {
+            min-height: 42px;
+            padding: 8px 6px;
+            font-size: 0.9rem;
+            color: #4f6d58 !important;
+            transition: opacity 0.25s ease, color 0.2s ease, transform 0.2s ease;
+            line-height: 1.55;
+            word-break: keep-all;
+        }
+        .lyric-line.sung { opacity: 0 !important; pointer-events: none; }
+        .lyric-line.active-line { color: #163b22 !important; text-shadow: 0 0 0.5px #163b22 !important; opacity: 1 !important; }
+
+        .player-bar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card-white); padding: 12px 14px 16px; border-top: 1px solid var(--border-soft); border-radius: 22px 22px 0 0; box-shadow: 0 -4px 16px rgba(74, 59, 44, 0.08); display: flex; flex-direction: column; align-items: center; z-index: 20; }
+        .now-playing { font-size: 0.95rem; font-weight: bold; color: var(--brown-dark); max-width: 90%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .now-artist { font-size: 0.78rem; color: var(--brown-soft); margin-bottom: 6px; }
+        .progress-container { width: 100%; max-width: 520px; display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+        input[type="range"] { flex: 1; accent-color: var(--primary-gold); height: 5px; cursor: pointer; }
+        .time { font-size: 0.75rem; color: var(--brown-soft); min-width: 34px; text-align: center; }
+
+        .controls { display: flex; gap: 6px; align-items: center; justify-content: space-between; width: 100%; max-width: 440px; }
+        .ctrl-btn { background: none; border: none; font-size: 1.15rem; cursor: pointer; color: var(--brown-dark); padding: 6px; }
+        .seek-btn { background: var(--bg-cream); border: 1px solid var(--border-soft); border-radius: 12px; font-size: 0.72rem; font-weight: bold; color: var(--brown-dark); padding: 6px 7px; cursor: pointer; }
+        .play-btn { background: linear-gradient(135deg, #c59b48, #9e7326); color: #ffffff; width: 46px; height: 46px; border-radius: 50%; border: none; display: flex; justify-content: center; align-items: center; font-size: 1.15rem; cursor: pointer; box-shadow: 0 3px 8px rgba(181, 137, 56, 0.35); flex-shrink: 0; }
+        
+        .mode-btn { position: relative; width: 42px; height: 42px; border-radius: 50%; background: var(--bg-cream); border: 1px solid var(--border-soft); color: var(--brown-soft); display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+        .mode-btn.active { background: var(--gold-light); border-color: var(--primary-gold); color: var(--primary-gold); }
+        .mode-icon { font-size: 0.95rem; line-height: 1; }
+        .mode-badge { font-size: 0.62rem; font-weight: bold; margin-top: 2px; }
+
+        .lyrics-btn { font-size: 0.78rem; background-color: var(--bg-cream); border: 1px solid var(--border-soft); color: var(--brown-dark); border-radius: 18px; padding: 7px 11px; cursor: pointer; flex-shrink: 0; }
+        .lyrics-btn.active { background-color: var(--gold-light); border-color: var(--primary-gold); color: var(--primary-gold); font-weight: bold; }
+
+        .download-btn.downloaded { background-color: #e6f4ea; border-color: #34a853; color: #1e8e3e; font-weight: bold; }
+        .offline-tag { display: inline-block; background: #e6f4ea; color: #1e8e3e; font-size: 0.7rem; padding: 1px 6px; border-radius: 6px; margin-left: 5px; border: 1px solid #ceead6; }
+
+        .modal-overlay { position: fixed; inset: 0; background: rgba(74, 59, 44, 0.5); backdrop-filter: blur(2px); z-index: 60; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .modal-overlay.show { display: flex; }
+        .modal-box { background: var(--card-white); border: 1.5px solid var(--primary-gold); border-radius: 18px; padding: 22px 18px; max-width: 340px; width: 100%; text-align: center; box-shadow: 0 8px 25px rgba(0,0,0,0.2); }
+        .modal-icon { font-size: 2rem; margin-bottom: 8px; }
+        .modal-title { font-size: 1.05rem; font-weight: bold; color: var(--brown-dark); margin-bottom: 6px; }
+        .modal-desc { font-size: 0.88rem; color: var(--brown-soft); margin-bottom: 18px; line-height: 1.5; }
+        .modal-actions { display: flex; gap: 10px; justify-content: center; }
+        .modal-btn { flex: 1; padding: 10px; border-radius: 12px; font-size: 0.9rem; font-weight: bold; cursor: pointer; border: none; }
+        .modal-cancel { background: var(--bg-cream); color: var(--brown-dark); border: 1px solid var(--border-soft); }
+        .modal-confirm { background: linear-gradient(135deg, #c59b48, #9e7326); color: #ffffff; }
+        .player-bar.hidden { display: none !important; }
+
+        .sync-tool-btn { display: none; background: var(--gold-light); border: 1px solid var(--primary-gold); color: var(--primary-gold); border-radius: 14px; padding: 4px 10px; font-size: 0.78rem; font-weight: bold; cursor: pointer; margin-right: 6px; }
+        .sync-tool-btn.active { background: var(--primary-gold); color: #ffffff; }
+        .sync-recorder-bar { display: none; flex-direction: column; gap: 8px; padding-top: 10px; margin-top: 8px; border-top: 1px dashed var(--border-soft); flex-shrink: 0; }
+        .sync-recorder-bar.show { display: flex; }
+        .stamp-btn { background: linear-gradient(135deg, #c59b48, #9e7326); color: #ffffff; border: none; border-radius: 12px; padding: 10px 14px; font-size: 0.92rem; font-weight: bold; cursor: pointer; box-shadow: 0 3px 8px rgba(181, 137, 56, 0.3); }
+        .sync-sub-actions { display: flex; gap: 8px; }
+        .sync-sub-btn { flex: 1; background: var(--bg-cream); border: 1px solid var(--border-soft); color: var(--brown-dark); border-radius: 10px; padding: 6px; font-size: 0.8rem; cursor: pointer; }
+        .sync-copy-btn { background: #e6f4ea; border-color: #34a853; color: #1e8e3e; font-weight: bold; }
+
+        .about-btn { position: absolute; right: 15px; background: rgba(255,255,255,0.2); border: none; color: #ffffff; width: 40px; height: 40px; border-radius: 50%; font-size: 1.15rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+        .fav-btn { width: 36px; height: 36px; border-radius: 50%; background-color: var(--bg-cream); border: 1px solid var(--border-soft); font-size: 0.95rem; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: transform 0.15s; }
+        .fav-btn.active { background-color: #fce8e6; border-color: #ea4335; }
+        .fav-btn:active { transform: scale(0.9); }
+
+        .about-box { position: fixed; top: 82px; bottom: 165px; left: 12px; right: 12px; max-width: 576px; margin: 0 auto; background: rgba(255, 255, 255, 0.98); padding: 18px 16px; border-radius: 20px; border: 1.5px solid var(--primary-gold); box-shadow: 0 8px 30px rgba(74, 59, 44, 0.25); display: none; flex-direction: column; z-index: 35; }
+        .about-box.show { display: flex; }
+        .about-content { overflow-y: auto; flex: 1; text-align: center; padding: 10px 6px; line-height: 1.8; color: var(--brown-dark); }
+        .creator-logo { width: 115px !important; height: 115px !important; border-radius: 50%; object-fit: cover; border: 2.5px solid var(--primary-gold); box-shadow: 0 4px 12px rgba(181, 137, 56, 0.25); margin: 6px auto 12px; display: block; background-color: var(--gold-light); cursor: zoom-in; transition: transform 0.2s ease; }
+        .creator-logo:active { transform: scale(0.95); }
+        .creator-name { font-size: 1.1rem; font-weight: bold; color: var(--primary-gold); margin-bottom: 8px; }
+        .creator-desc { font-size: 0.92rem; color: var(--brown-dark); white-space: pre-line; }
+        .about-box .lyrics-header { gap: 8px; flex-wrap: nowrap; }
+        .about-box .lyrics-title { font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .about-box .close-lyrics-btn { white-space: nowrap; flex-shrink: 0; padding: 5px 10px; }
+
+        .img-zoom-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(4px); z-index: 80; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        .img-zoom-overlay.show { display: flex; }
+        .img-zoom-overlay img { max-width: 92%; max-height: 75vh; border-radius: 16px; border: 3px solid var(--primary-gold); box-shadow: 0 10px 30px rgba(0,0,0,0.5); object-fit: contain; background: #ffffff; }
+        .img-zoom-close { margin-top: 18px; background: var(--primary-gold); color: #ffffff; border: none; padding: 8px 22px; border-radius: 20px; font-size: 0.95rem; font-weight: bold; cursor: pointer; }
+
+        html, body { position: fixed; inset: 0; width: 100%; height: 100dvh; overflow: hidden; overscroll-behavior: none; touch-action: pan-y; padding-bottom: 0 !important; }
+        header { flex-shrink: 0; width: 100%; }
+        .container { flex: 1; display: flex; flex-direction: column; overflow: hidden; padding-bottom: 168px; }
+        .search-box, .active-cat-badge { flex-shrink: 0; align-self: flex-start; }
+        .search-box { width: 100%; }
+        .song-list { flex: 1; overflow-y: auto; overflow-x: hidden; padding-bottom: 20px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+        .song-list::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body>
+    <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+    <nav class="drawer" id="drawer">
+        <div class="drawer-header">
+            <span>📂 ခေါင်းစဉ်အမျိုးအစားများ</span>
+            <button class="drawer-close" onclick="closeDrawer()">✕</button>
+        </div>
+        <ul class="drawer-list" id="drawerList"></ul>
+    </nav>
+
+    <header>
+        <button class="menu-btn" onclick="openDrawer()">☰</button>
+        <div class="header-text">
+            <h1>🪷 ဓမ္မတေးသီချင်းများ</h1>
+            <p>စိတ်အေးချမ်းသာစွာ နာယူမှတ်သားနိုင်ပါသည်</p>
+        </div>
+        <button class="about-btn" onclick="toggleAbout()" title="ဖန်တီးသူ အကြောင်းအရာ">ℹ️</button>
+    </header>
+
+    <div class="container">
+        <input type="text" class="search-box" id="searchInput" placeholder="🔍 သီချင်းခေါင်းစဉ် ရှာဖွေရန်..." onfocus="hidePlayerForSearch()" onblur="showPlayerAfterSearch()" onkeyup="applyFilters()">
+        <div class="active-cat-badge" id="activeCatBadge">📂 အမျိုးအစား အားလုံး (All)</div>
+
+        <ul class="song-list" id="songList">
+            <li style="text-align:center; padding:30px 15px; color:var(--brown-soft); font-size:0.9rem;">⏳ သီချင်းစာရင်းများ ရယူနေပါသည်...</li>
+        </ul>
+
+        <div class="lyrics-box" id="lyricsBox">
+            <div class="lyrics-header">
+                <span class="lyrics-title">📜 သီချင်းစာသား</span>
+                <div>
+                    <button class="sync-tool-btn" id="syncModeBtn" onclick="toggleSyncRecorder()">⏱ အချိန်မှတ်</button>
+                    <button class="close-lyrics-btn" onclick="toggleLyrics()">ပိတ်ရန် ✕</button>
+                </div>
+            </div>
+            <div class="lyrics-viewport">
+                <div class="buddha-gif-box">
+                    <img src="https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/MyLogoPhoto/698793872223be2ae8eb4c08c9916cc1.gif" alt="Buddha Image">
+                </div>
+                <div class="lyrics-focus-frame"></div>
+                <div id="lyricsText">သီချင်းတစ်ပုဒ်ကို ရွေးချယ်ပါ...</div>
+            </div>
+            <div class="sync-recorder-bar" id="syncRecorderBar">
+                <button class="stamp-btn" id="stampActionBtn" onclick="stampCurrentLineTime()">⏱ မှတ်မည် (စာကြောင်း 1)</button>
+                <div class="sync-sub-actions">
+                    <button class="sync-sub-btn" onclick="resetRecordedStamps()">🔄 ပြန်စရန်</button>
+                    <button class="sync-sub-btn sync-copy-btn" onclick="copyStampedLyrics()">📋 Copy ကူးရန်</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="about-box" id="aboutBox">
+            <div class="lyrics-header">
+                <span class="lyrics-title">ℹ️ App ဖန်တီးသူ အကြောင်းအရာ</span>
+                <button class="close-lyrics-btn" onclick="toggleAbout()">ပိတ်ရန် ✕</button>
+            </div>
+            <div class="about-content">
+                <img src="https://uflvfuaqetyuncbiqoar.supabase.co/storage/v1/object/public/DhammaSongs/MyLogoPhoto/photo_2026-12-09_11-55-52.jpg" alt="Creator Logo" class="creator-logo" onclick="openLogoZoom(this.src)">
+                <div class="creator-name">ဓမ္မတေးသီချင်းများ (App ဖန်တီးသူ)</div>
+                <div class="creator-desc">ဗုဒ္ဓဘာသာဝင် သူတော်စင်အပေါင်း စိတ်အေးချမ်းသာစွာ ဓမ္မတေးသီချင်းများကို နာယူကြည်ညိုနိုင်ရန်၊ လိုအပ်သည့်အခါ ဓမ္မတေးသီချင်းများ ရှာရလွယ်ကူစေရန် ရည်ရွယ်၍ အတတ်နိုင်ဆုံး စုစည်းကာ ဤ Application ကို ဖန်တီးပူဇော်ထားပါသည်။
+ဓမ္မတေးသီချင်းအများစုသည် https://dhammaransi.com မှ ပြန်လည် မျှဝေခြင်းဖြစ်သည့်အတွက် မူရင်းစုစည်းပေးသည့် အရှင်မြတ်အားလည်း မူပိုင်ခွင့် ပေးပါသည်။
+
+အရှင်အဂ္ဂဓမ္မ
+သာသနဓဇဓမ္မာစရိယ၊
+သာသနတက္ကသီလမဟာဓမ္မာစရိယ(မန္တလေး-နပသ)
+B.A(Hons;),M.A(Buddhism)
+ဖုန်းနံပါတ် = 09-259017401
+        = 09-668656006
+တောင်တန်းသာသနာပြု(ဗဟို)ကျောင်းတိုက်၊ တာချီလိတ်မြို့</div>
+            </div>
+        </div>
+
+        <div class="img-zoom-overlay" id="logoZoomModal" onclick="closeLogoZoom()">
+            <img id="zoomedLogoImg" src="" alt="Full Logo">
+            <button class="img-zoom-close" onclick="closeLogoZoom()">ပိတ်ရန် ✕</button>
+        </div>
+
+        <div class="player-bar">
+            <div class="now-playing" id="nowPlaying">သီချင်းရွေးချယ်ပါ</div>
+            <div class="now-artist" id="nowArtist">ဓမ္မတေးသံစဉ်</div>
+            <div class="progress-container">
+                <span class="time" id="currentTime">0:00</span>
+                <input type="range" id="progressBar" value="0" min="0" max="100">
+                <span class="time" id="duration">0:00</span>
+            </div>
+            <div class="controls">
+                <button class="mode-btn active" id="repeatModeBtn" onclick="cycleRepeatMode()">
+                    <span class="mode-icon">🔁</span>
+                    <span class="mode-badge" id="repeatBadge">ALL</span>
+                </button>
+                <button class="ctrl-btn" onclick="prevSong()">⏮</button>
+                <button class="seek-btn" onclick="seekAudio(-10)">-10s</button>
+                <button class="play-btn" id="playPauseBtn" onclick="togglePlay()">▶</button>
+                <button class="seek-btn" onclick="seekAudio(10)">+10s</button>
+                <button class="ctrl-btn" onclick="nextSong()">⏭</button>
+                <button class="lyrics-btn" id="lyricsToggleBtn" onclick="toggleLyrics()">📜 စာသား</button>
+            </div>
+        </div>
+    </div>
+
+    <audio id="audioPlayer"></audio>
+
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal-box">
+            <div class="modal-icon" id="modalIcon">📥</div>
+            <div class="modal-title" id="modalTitle">Offline သိမ်းဆည်းမည်လား?</div>
+            <div class="modal-desc" id="modalDesc">သီချင်းအမည်</div>
+            <div class="modal-actions">
+                <button class="modal-btn modal-cancel" onclick="closeModal()">မလုပ်တော့ပါ</button>
+                <button class="modal-btn modal-confirm" id="modalConfirmBtn">ဒေါင်းမည်</button>
+            </div>
+        </div>
+    </div>
+
+        <script>
+        let songs = JSON.parse(localStorage.getItem('dhammaCachedSongsList') || '[]');
+
+        const categories = [
+            "အားလုံး",
+            "📥 ဒေါင်းလော့ဆွဲထားသော သီချင်းများ",
+            "❤️ နှစ်သက်ရာ သီချင်းများ",
+            "ဗုဒ္ဓမေတ္တာပန်း",
+            "ကြည်နူးဖွယ် နံနက်ခင်းအဖွင့်",
+            "ငါးမျိုး သမ္ဗုဒ္ဓေ",
+            "အနန္တဝေနေယျမေတ္တာပို့",
+            "ရွှေလာဘ်တံခါးကြီးဖွင့်ပါဦး",
+            "ဗုဒ္ဓတေးများ - ဟေမာနေဝင်း",
+            "ဗောဓိရွှေကျောင်း - ဒေါ်မာမာအေး",
+            "မြတ်ဗုဒ္ဓ အခါတော်နေ့များ ဓမ္မဂီတ - ဒေါ်ရီရီသန့် ၊ ဒေါ်ဝင်းဝင်းအောင်",
+            "အလှူတော်မင်္ဂလာ",
+            "တေဘုမ္မာရှင်တမ်း",
+            "မြတ်စွာဗုဒ္ဓ သတ္တဌာန",
+            "ဓမ္မပူဇာတေးအလင်္ကာ အပိုင်း(၁) (ယဉ်ကျေးမှုဝန်ကြီးဌာန)",
+            "မဟာဗုဒ္ဓဝင်",
+            "အောင်ကျက်သရေဆောင် မင်္ဂလာတေးများ - စိုးစန္ဒာထွန်း",
+            "ဓမ္မစကြာပူဇာတေး - ဒေါ်မာမာအေး",
+            "နှစ်ကျိပ်ရှစ်ဆူ - ဒေါ်မာမာအေး",
+            "ဖူးမျှော်ကန်တော့ပါ၏ ဘုရား - ငြိမ်းငြိမ်းအိ၊ရာဇာဝင်းတင့်၊မေဆွိ၊သုမောင်",
+            "မင်္ဂလာဗြော - ဒေါ်မာမာအေး၊စန္ဒရား ထိပ်တင်ဝင်း ၊ရွာစားကျော် စိန်စတင်း",
+            "ဂုဏ်တော်တစ်ထောင် - ဒေါ်တင်တင်မြ",
+            "မင်္ဂလာရှိသောတေးများ - ရာဇာဝင်းတင့်၊နီနီဝင်းရွှေ",
+            "မဟာမုနိ တုမရှိ - ရာဇာဝင်းတင့်၊ရန်အောင်၊ရဲကိုကို၊ရေနံ့သာမောင်ကျော်ကိုကိုမြတ်၊ တင်တင်မြ၊မိမိဝင်းမေ၊သီတာခိုင်၊နှင်းတင်ဇာမော်",
+            "ကထိန်ပွဲတော်လက်ရွေးစင်တေးသီချင်းများ",
+            "နေ့စဉ်ချမ်းသာ တေးပတ္ထနာ",
+            "မဟာရန်ကုန် တန်ခိုးကြီးဘုရားစေတီပုထိုးများ"
+        ];
+
+        let currentSongIndex = 0;
+        let currentCategory = 'အားလုံး';
+        let repeatMode = 'all';
+        let downloadedMap = {};
+        let downloadingUrls = {};
+        let isUserScrollingLyrics = false;
+        let scrollResumeTimer;
+
+        const audio = document.getElementById('audioPlayer');
+        const songListEl = document.getElementById('songList');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const nowPlayingEl = document.getElementById('nowPlaying');
+        const nowArtistEl = document.getElementById('nowArtist');
+        const progressBar = document.getElementById('progressBar');
+        const currentTimeEl = document.getElementById('currentTime');
+        const durationEl = document.getElementById('duration');
+        const lyricsBox = document.getElementById('lyricsBox');
+        const lyricsText = document.getElementById('lyricsText');
+        const lyricsToggleBtn = document.getElementById('lyricsToggleBtn');
+        const repeatModeBtn = document.getElementById('repeatModeBtn');
+        const repeatBadge = document.getElementById('repeatBadge');
+
+        const PROJECT_REF = "uflvfuaqetyuncbiqoar";
+        const API_BASE = "https://" + PROJECT_REF + ".supabase.co/rest/v1/dhamma_songs";
+        const API_KEY = "sb_publishable_erx5bj6MsBwvmWJasYgwtw_0O2zO13i";
+
+        async function fetchSongsFromSupabase() {
+            try {
+                const response = await fetch(API_BASE + "?select=*&order=id.asc", {
+                    method: "GET",
+                    headers: {
+                        "apikey": API_KEY,
+                        "Authorization": "Bearer " + API_KEY
+                    }
+                });
+                if (response.ok) {
+                    const data = await response.json();
+                    songs = data.map(row => ({
+                        title: row.title,
+                        artist: row.artist || 'ဓမ္မတေးသံစဉ်',
+                        category: row.category,
+                        url: row.url,
+                        lyrics: row.lyrics || '',
+                        intro: typeof row.intro === 'number' ? row.intro : 20
+                    }));
+                    localStorage.setItem('dhammaCachedSongsList', JSON.stringify(songs));
+                    applyFilters();
+                } else if (songs.length > 0) {
+                    applyFilters();
+                }
+            } catch (e) {
+                if (songs.length > 0) applyFilters();
+            }
+        }
+
+        let db;
+        const dbReq = indexedDB.open('DhammaSongsOfflineDB', 1);
+        dbReq.onupgradeneeded = (e) => {
+            db = e.target.result;
+            if (!db.objectStoreNames.contains('offline_songs')) {
+                db.createObjectStore('offline_songs', { keyPath: 'url' });
+            }
+        };
+        dbReq.onsuccess = (e) => {
+            db = e.target.result;
+            loadDownloadedSongsFromDB();
+        };
+
+        function loadDownloadedSongsFromDB() {
+            if (!db) return;
+            const tx = db.transaction('offline_songs', 'readonly');
+            const req = tx.objectStore('offline_songs').getAll();
+            req.onsuccess = () => {
+                downloadedMap = {};
+                req.result.forEach(item => {
+                    downloadedMap[item.url] = URL.createObjectURL(item.blob);
+                });
+                applyFilters();
+            };
+        }
+
+        function saveSongToDB(url, title, blob) {
+            const tx = db.transaction('offline_songs', 'readwrite');
+            tx.objectStore('offline_songs').put({ url, title, blob });
+            tx.oncomplete = () => {
+                downloadedMap[url] = URL.createObjectURL(blob);
+                delete downloadingUrls[url];
+                applyFilters();
+            };
+        }
+
+        function deleteSongFromDB(url) {
+            const tx = db.transaction('offline_songs', 'readwrite');
+            tx.objectStore('offline_songs').delete(url);
+            tx.oncomplete = () => {
+                if (downloadedMap[url]) {
+                    URL.revokeObjectURL(downloadedMap[url]);
+                    delete downloadedMap[url];
+                }
+                applyFilters();
+            };
+        }
+
+        function openDownloadModal(song) {
+            const modal = document.getElementById('confirmModal');
+            const isDownloaded = !!downloadedMap[song.url];
+            document.getElementById('modalIcon').innerText = isDownloaded ? '🗑️' : '📥';
+            document.getElementById('modalTitle').innerText = isDownloaded ? 'Offline ဖိုင် ဖျက်မည်လား?' : 'Offline သိမ်းဆည်းမည်လား?';
+            document.getElementById('modalDesc').innerText = isDownloaded
+                ? '"' + song.title + '" ကို App ထဲမှ ပြန်ဖျက်မည်လား?'
+                : '"' + song.title + '" ကို အင်တာနက်မလိုဘဲ နားဆင်နိုင်ရန် App ထဲသို့ Download ဆွဲမည်လား?';
+            
+            const confirmBtn = document.getElementById('modalConfirmBtn');
+            confirmBtn.innerText = isDownloaded ? 'ဖျက်မည်' : 'ဒေါင်းမည်';
+            confirmBtn.onclick = () => {
+                closeModal();
+                if (isDownloaded) deleteSongFromDB(song.url);
+                else startDownload(song);
+            };
+            modal.classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('confirmModal').classList.remove('show');
+        }
+
+        async function startDownload(song) {
+            if (downloadingUrls[song.url]) return;
+            downloadingUrls[song.url] = true;
+            applyFilters();
+            try {
+                const response = await fetch(song.url);
+                const blob = await response.blob();
+                saveSongToDB(song.url, song.title, blob);
+            } catch (error) {
+                delete downloadingUrls[song.url];
+                applyFilters();
+                alert('Download ဆွဲရာတွင် အင်တာနက်ချိတ်ဆက်မှု အခက်အခဲရှိနေပါသည်။');
+            }
+        }
+
+        function renderDrawer() {
+            const drawerList = document.getElementById('drawerList');
+            drawerList.innerHTML = '';
+            categories.forEach(cat => {
+                const li = document.createElement('li');
+                const isSelected = cat === currentCategory;
+                li.className = 'drawer-item' + (isSelected ? ' active' : '');
+                const label = cat === 'အားလုံး' ? 'အမျိုးအစား အားလုံး (All)' : cat;
+                const dotIcon = isSelected ? '✓' : (cat.startsWith('📥') ? '📥' : (cat.startsWith('❤️') ? '❤️' : '🪷'));
+                li.innerHTML = '<span class="drawer-dot">' + dotIcon + '</span><span>' + label + '</span>';
+                li.onclick = () => {
+                    currentCategory = cat;
+                    const hasEmoji = cat.startsWith('📥') || cat.startsWith('❤️');
+                    document.getElementById('activeCatBadge').innerText = (hasEmoji ? '' : '📂 ') + label;
+                    renderDrawer();
+                    applyFilters();
+                    closeDrawer();
+                };
+                drawerList.appendChild(li);
+            });
+        }
+
+        function openDrawer() {
+            document.getElementById('drawer').classList.add('open');
+            document.getElementById('drawerOverlay').classList.add('open');
+        }
+
+        function closeDrawer() {
+            document.getElementById('drawer').classList.remove('open');
+            document.getElementById('drawerOverlay').classList.remove('open');
+        }
+
+        function hidePlayerForSearch() {
+            document.querySelector('.player-bar').classList.add('hidden');
+        }
+
+        function showPlayerAfterSearch() {
+            setTimeout(() => {
+                document.querySelector('.player-bar').classList.remove('hidden');
+            }, 250);
+        }
+
+        let favoriteUrls = JSON.parse(localStorage.getItem('dhammaFavorites') || '[]');
+
+        function toggleFavorite(url) {
+            const idx = favoriteUrls.indexOf(url);
+            if (idx === -1) favoriteUrls.push(url);
+            else favoriteUrls.splice(idx, 1);
+            localStorage.setItem('dhammaFavorites', JSON.stringify(favoriteUrls));
+            applyFilters();
+        }
+
+        function toggleAbout() {
+            const aboutBox = document.getElementById('aboutBox');
+            aboutBox.classList.toggle('show');
+            if (aboutBox.classList.contains('show')) {
+                lyricsBox.classList.remove('show');
+                lyricsToggleBtn.classList.remove('active');
+            }
+        }
+
+        function applyFilters() {
+            const keyword = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = songs.filter(song => {
+                let matchesCategory = false;
+                if (currentCategory === 'အားလုံး') {
+                    matchesCategory = true;
+                } else if (currentCategory === '📥 ဒေါင်းလော့ဆွဲထားသော သီချင်းများ') {
+                    matchesCategory = !!downloadedMap[song.url];
+                } else if (currentCategory === '❤️ နှစ်သက်ရာ သီချင်းများ') {
+                    matchesCategory = favoriteUrls.includes(song.url);
+                } else {
+                    matchesCategory = (song.category === currentCategory);
+                }
+                const matchesSearch = song.title.toLowerCase().includes(keyword) || song.artist.toLowerCase().includes(keyword);
+                return matchesCategory && matchesSearch;
+            });
+            renderSongList(filtered);
+        }
+
+        function renderSongList(listToRender = songs) {
+            songListEl.innerHTML = '';
+            if (listToRender.length === 0) {
+                songListEl.innerHTML = '<li style="text-align:center; padding:30px 15px; color:var(--brown-soft); font-size:0.9rem;">သီချင်းစာရင်း မရှိသေးပါ</li>';
+                return;
+            }
+            listToRender.forEach((song) => {
+                const originalIndex = songs.indexOf(song);
+                const isActive = originalIndex === currentSongIndex && audio.src !== '';
+                const isDownloaded = !!downloadedMap[song.url];
+                const isDownloading = !!downloadingUrls[song.url];
+                const isFav = favoriteUrls.includes(song.url);
+
+                const li = document.createElement('li');
+                li.className = 'song-item' + (isActive ? ' active' : '');
+
+                const clickableDiv = document.createElement('div');
+                clickableDiv.className = 'song-clickable';
+                const offlineBadge = isDownloaded ? '<span class="offline-tag">Offline</span>' : '';
+                clickableDiv.innerHTML =
+                    '<div class="song-icon">' + (isActive && !audio.paused ? '🔊' : '🪷') + '</div>' +
+                    '<div class="song-info">' +
+                        '<h4>' + song.title + '</h4>' +
+                        '<p>' + song.artist + offlineBadge + '</p>' +
+                    '</div>';
+                clickableDiv.onclick = () => loadAndPlaySong(originalIndex);
+
+                const favBtn = document.createElement('button');
+                favBtn.className = 'fav-btn' + (isFav ? ' active' : '');
+                favBtn.innerText = isFav ? '❤️' : '🤍';
+                favBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    toggleFavorite(song.url);
+                };
+
+                const dlBtn = document.createElement('button');
+                dlBtn.className = 'download-btn' + (isDownloaded ? ' downloaded' : '');
+                dlBtn.innerText = isDownloading ? '⏳' : (isDownloaded ? '✓' : '⬇');
+                dlBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    if (!isDownloading) openDownloadModal(song);
+                };
+
+                li.appendChild(clickableDiv);
+                li.appendChild(favBtn);
+                li.appendChild(dlBtn);
+                songListEl.appendChild(li);
+            });
+        }
+
+        let smoothScrollAnimId = null;
+        let parsedLyricsData = [];
+        let isSyncedLyrics = false;
+        let lastActiveSyncIndex = -1;
+
+        function adjustLyricsPadding() {
+            const boxHeight = lyricsText.clientHeight;
+            const lineEls = lyricsText.querySelectorAll('.lyric-line');
+            if (boxHeight > 0 && lineEls.length > 0) {
+                const firstH = lineEls[0].offsetHeight || 42;
+                const lastH = lineEls[lineEls.length - 1].offsetHeight || 42;
+                lyricsText.style.paddingTop = Math.max(0, (boxHeight / 2) - (firstH / 2)) + 'px';
+                lyricsText.style.paddingBottom = Math.max(0, (boxHeight / 2) - (lastH / 2)) + 'px';
+            }
+        }
+
+        function renderLyricsLines(rawLyrics) {
+            lyricsText.innerHTML = '';
+            parsedLyricsData = [];
+            isSyncedLyrics = false;
+            lastActiveSyncIndex = -1;
+
+            const lines = (rawLyrics || 'သီချင်းစာသား မရှိသေးပါ').split('\n');
+            const timeRegex = /^\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]\s*(.*)$/;
+
+            lines.forEach((line) => {
+                const trimmed = line.trim();
+                const match = trimmed.match(timeRegex);
+                let timeSec = null;
+                let cleanText = trimmed;
+
+                if (match) {
+                    const mins = parseInt(match[1], 10);
+                    const secs = parseInt(match[2], 10);
+                    const ms = match[3] ? parseInt(match[3].padEnd(3, '0'), 10) / 1000 : 0;
+                    timeSec = mins * 60 + secs + ms;
+                    cleanText = match[4].trim();
+                    isSyncedLyrics = true;
+                }
+
+                parsedLyricsData.push({ time: timeSec, text: cleanText });
+
+                const div = document.createElement('div');
+                div.className = 'lyric-line';
+                div.innerText = cleanText === '' ? '• • •' : cleanText;
+                lyricsText.appendChild(div);
+            });
+
+            const firstEl = lyricsText.querySelector('.lyric-line');
+            if (firstEl) firstEl.classList.add('active-line');
+
+            requestAnimationFrame(() => {
+                adjustLyricsPadding();
+                lyricsText.scrollTop = 0;
+                if (!isSyncedLyrics) highlightCenterLyricLine();
+            });
+        }
+
+        function highlightCenterLyricLine() {
+            const boxRect = lyricsText.getBoundingClientRect();
+            if (boxRect.height === 0) return;
+            const centerY = boxRect.top + (boxRect.height / 2);
+            const lineEls = lyricsText.querySelectorAll('.lyric-line');
+
+            let closestLine = null;
+            let minDistance = Infinity;
+
+            lineEls.forEach(el => {
+                const rect = el.getBoundingClientRect();
+                const lineCenter = rect.top + (rect.height / 2);
+                const distance = Math.abs(lineCenter - centerY);
+                if (distance < minDistance) {
+                    minDistance = distance;
+                    closestLine = el;
+                }
+            });
+
+            lineEls.forEach(el => {
+                const rect = el.getBoundingClientRect();
+                const lineCenter = rect.top + (rect.height / 2);
+                el.classList.remove('active-line', 'sung');
+
+                if (el === closestLine) el.classList.add('active-line');
+                else if (lineCenter < centerY) el.classList.add('sung');
+            });
+        }
+
+        function syncToLineIndex(targetIdx) {
+            const lineEls = lyricsText.querySelectorAll('.lyric-line');
+            if (!lineEls[targetIdx]) return;
+
+            lineEls.forEach((el, idx) => {
+                el.classList.remove('active-line', 'sung');
+                if (idx === targetIdx) el.classList.add('active-line');
+                else if (idx < targetIdx) el.classList.add('sung');
+            });
+
+            const boxCenter = lyricsText.clientHeight / 2;
+            const targetEl = lineEls[targetIdx];
+            const targetScroll = Math.max(0, (targetEl.offsetTop + targetEl.offsetHeight / 2) - boxCenter);
+            lyricsText.scrollTo({ top: targetScroll, behavior: 'smooth' });
+        }
+
+        lyricsText.addEventListener('scroll', () => {
+            if (!isSyncedLyrics || isUserScrollingLyrics) highlightCenterLyricLine();
+        });
+
+        lyricsText.addEventListener('touchstart', () => {
+            isUserScrollingLyrics = true;
+            clearTimeout(scrollResumeTimer);
+        });
+        lyricsText.addEventListener('touchend', () => {
+            scrollResumeTimer = setTimeout(() => { isUserScrollingLyrics = false; }, 3500);
+        });
+
+        function smoothLyricsLoop() {
+            if (lyricsBox.classList.contains('show') && !audio.paused && !isUserScrollingLyrics && audio.duration && !isSyncRecordingMode) {
+                if (isSyncedLyrics) {
+                    const currentT = audio.currentTime + 0.4;
+                    let activeIdx = 0;
+                    for (let i = 0; i < parsedLyricsData.length; i++) {
+                        if (parsedLyricsData[i].time !== null && currentT >= parsedLyricsData[i].time) {
+                            activeIdx = i;
+                        }
+                    }
+                    if (activeIdx !== lastActiveSyncIndex) {
+                        lastActiveSyncIndex = activeIdx;
+                        syncToLineIndex(activeIdx);
+                    }
+                } else {
+                    const song = songs[currentSongIndex];
+                    const introDelay = (song && typeof song.intro === 'number') ? song.intro : 20;
+                    const outroBuffer = 8;
+                    const leadTime = 2.0;
+                    const maxScroll = lyricsText.scrollHeight - lyricsText.clientHeight;
+
+                    if (maxScroll > 0) {
+                        const effectiveTime = audio.currentTime + leadTime;
+                        if (effectiveTime <= introDelay) {
+                            lyricsText.scrollTop = 0;
+                        } else {
+                            const singingDuration = Math.max(10, audio.duration - introDelay - outroBuffer);
+                            const singingProgress = Math.min(1, Math.max(0, (effectiveTime - introDelay) / singingDuration));
+                            lyricsText.scrollTop = maxScroll * singingProgress;
+                        }
+                        highlightCenterLyricLine();
+                    }
+                }
+            }
+            smoothScrollAnimId = requestAnimationFrame(smoothLyricsLoop);
+        }
+
+        function loadAndPlaySong(index) {
+            document.querySelector('.player-bar').classList.remove('hidden');
+            document.getElementById('searchInput').blur();
+
+            currentSongIndex = index;
+            const song = songs[index];
+            audio.src = downloadedMap[song.url] ? downloadedMap[song.url] : song.url;
+            nowPlayingEl.innerText = song.title;
+            nowArtistEl.innerText = song.artist + (downloadedMap[song.url] ? ' • Offline' : ' (' + song.category + ')');
+            
+            renderLyricsLines(song.lyrics);
+
+            audio.play();
+            playPauseBtn.innerText = '⏸';
+            applyFilters();
+        }
+
+        function togglePlay() {
+            if (!audio.src) {
+                if (songs.length > 0) loadAndPlaySong(0);
+                return;
+            }
+            if (audio.paused) { audio.play(); playPauseBtn.innerText = '⏸'; }
+            else { audio.pause(); playPauseBtn.innerText = '▶'; }
+            applyFilters();
+        }
+
+        function seekAudio(seconds) {
+            if (audio.duration) {
+                audio.currentTime = Math.min(Math.max(0, audio.currentTime + seconds), audio.duration);
+            }
+        }
+
+        function getCurrentPlaylist() {
+            const keyword = document.getElementById('searchInput').value.toLowerCase();
+            return songs.filter(song => {
+                let matchesCategory = false;
+                if (currentCategory === 'အားလုံး') {
+                    matchesCategory = true;
+                } else if (currentCategory === '📥 ဒေါင်းလော့ဆွဲထားသော သီချင်းများ') {
+                    matchesCategory = !!downloadedMap[song.url];
+                } else if (currentCategory === '❤️ နှစ်သက်ရာ သီချင်းများ') {
+                    matchesCategory = favoriteUrls.includes(song.url);
+                } else {
+                    matchesCategory = (song.category === currentCategory);
+                }
+                const matchesSearch = song.title.toLowerCase().includes(keyword) || song.artist.toLowerCase().includes(keyword);
+                return matchesCategory && matchesSearch;
+            });
+        }
+
+        function nextSong() {
+            const playlist = getCurrentPlaylist();
+            if (playlist.length === 0) return;
+            const currentSong = songs[currentSongIndex];
+            const posInPlaylist = playlist.indexOf(currentSong);
+
+            if (posInPlaylist === -1) loadAndPlaySong(songs.indexOf(playlist[0]));
+            else loadAndPlaySong(songs.indexOf(playlist[(posInPlaylist + 1) % playlist.length]));
+        }
+
+        function prevSong() {
+            const playlist = getCurrentPlaylist();
+            if (playlist.length === 0) return;
+            const currentSong = songs[currentSongIndex];
+            const posInPlaylist = playlist.indexOf(currentSong);
+
+            if (posInPlaylist === -1) loadAndPlaySong(songs.indexOf(playlist[0]));
+            else loadAndPlaySong(songs.indexOf(playlist[(posInPlaylist - 1 + playlist.length) % playlist.length]));
+        }
+
+        function cycleRepeatMode() {
+            if (repeatMode === 'all') {
+                repeatMode = 'one';
+                audio.loop = true;
+                repeatBadge.innerText = '1';
+                repeatModeBtn.classList.add('active');
+            } else if (repeatMode === 'one') {
+                repeatMode = 'off';
+                audio.loop = false;
+                repeatBadge.innerText = 'OFF';
+                repeatModeBtn.classList.remove('active');
+            } else {
+                repeatMode = 'all';
+                audio.loop = false;
+                repeatBadge.innerText = 'ALL';
+                repeatModeBtn.classList.add('active');
+            }
+        }
+
+        function toggleLyrics() {
+            lyricsBox.classList.toggle('show');
+            lyricsToggleBtn.classList.toggle('active');
+            if (lyricsBox.classList.contains('show')) {
+                requestAnimationFrame(() => {
+                    adjustLyricsPadding();
+                    const song = songs[currentSongIndex];
+                    const introDelay = (song && typeof song.intro === 'number') ? song.intro : 20;
+                    if (audio.currentTime <= introDelay) lyricsText.scrollTop = 0;
+                    highlightCenterLyricLine();
+                });
+            }
+        }
+
+        audio.addEventListener('timeupdate', () => {
+            if (audio.duration) {
+                const progress = audio.currentTime / audio.duration;
+                progressBar.value = progress * 100;
+                currentTimeEl.innerText = formatTime(audio.currentTime);
+                durationEl.innerText = formatTime(audio.duration);
+            }
+        });
+
+        if (!smoothScrollAnimId) {
+            smoothScrollAnimId = requestAnimationFrame(smoothLyricsLoop);
+        }
+
+        progressBar.addEventListener('input', () => {
+            if (audio.duration) audio.currentTime = (progressBar.value / 100) * audio.duration;
+        });
+
+        audio.addEventListener('ended', () => {
+            if (repeatMode === 'all') {
+                nextSong();
+            } else if (repeatMode === 'off') {
+                const playlist = getCurrentPlaylist();
+                const currentSong = songs[currentSongIndex];
+                const posInPlaylist = playlist.indexOf(currentSong);
+
+                if (posInPlaylist !== -1 && posInPlaylist < playlist.length - 1) nextSong();
+                else { playPauseBtn.innerText = '▶'; applyFilters(); }
+            }
+        });
+
+        function formatTime(s) {
+            const m = Math.floor(s / 60);
+            const sc = Math.floor(s % 60);
+            return m + ':' + (sc < 10 ? '0' : '') + sc;
+        }
+
+        let isSyncRecordingMode = false;
+        let recordPointerIndex = 0;
+        let recordedLinesBuffer = [];
+
+        function toggleSyncRecorder() {
+            isSyncRecordingMode = !isSyncRecordingMode;
+            document.getElementById('syncRecorderBar').classList.toggle('show', isSyncRecordingMode);
+            document.getElementById('syncModeBtn').classList.toggle('active', isSyncRecordingMode);
+            if (isSyncRecordingMode) resetRecordedStamps();
+        }
+
+        function resetRecordedStamps() {
+            recordPointerIndex = 0;
+            recordedLinesBuffer = parsedLyricsData.map(item => item.text);
+            updateStampButtonUI();
+            if (recordedLinesBuffer.length > 0) syncToLineIndex(0);
+        }
+
+        function updateStampButtonUI() {
+            const btn = document.getElementById('stampActionBtn');
+            if (recordPointerIndex < recordedLinesBuffer.length) {
+                const preview = recordedLinesBuffer[recordPointerIndex].slice(0, 22);
+                btn.innerText = '⏱ မှတ်မည် (' + (recordPointerIndex + 1) + '/' + recordedLinesBuffer.length + '): ' + preview;
+            } else {
+                btn.innerText = '✅ အားလုံးမှတ်ပြီးပါပြီ (Copy ကူးပါ)';
+            }
+        }
+
+        function formatLrcTimestamp(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return '[' + (mins < 10 ? '0' : '') + mins + ':' + (secs < 10 ? '0' : '') + secs + ']';
+        }
+
+        function stampCurrentLineTime() {
+            if (recordPointerIndex >= recordedLinesBuffer.length) return;
+            const stamp = formatLrcTimestamp(audio.currentTime);
+            const cleanText = parsedLyricsData[recordPointerIndex].text;
+            recordedLinesBuffer[recordPointerIndex] = stamp + ' ' + cleanText;
+            recordPointerIndex++;
+            updateStampButtonUI();
+            if (recordPointerIndex < recordedLinesBuffer.length) syncToLineIndex(recordPointerIndex);
+        }
+
+        function copyStampedLyrics() {
+            if (recordedLinesBuffer.length === 0) return;
+            const resultText = recordedLinesBuffer.join('\n');
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(resultText).then(() => {
+                    alert('✅ အချိန်မှတ်ပြီးသား စာသားများကို Copy ကူးပြီးပါပြီ!');
+                });
+            } else {
+                prompt('အောက်ပါ စာသားများကို Select မှတ်ပြီး Copy ကူးယူပါ:', resultText);
+            }
+        }
+
+        function openLogoZoom(imgSrc) {
+            document.getElementById('zoomedLogoImg').src = imgSrc;
+            document.getElementById('logoZoomModal').classList.add('show');
+        }
+
+        function closeLogoZoom() {
+            document.getElementById('logoZoomModal').classList.remove('show');
+        }
+
+        renderDrawer();
+        if (songs.length > 0) renderSongList();
+        fetchSongsFromSupabase();
+    </script>
+</body>
+</html>
+
