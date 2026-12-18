@@ -1018,7 +1018,56 @@ B.A(Hons;),M.A(Buddhism)
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('./sw.js').catch(() => {});
             });
-        }		
+        }
+        // ဖုန်း Back ခလုတ်နှိပ်ပါက တစ်ဆင့်ချင်းစီ ပြန်ဆုတ်ပေးသည့် စနစ်
+        function pushBackTrap() {
+            try {
+                history.pushState({ dhammaTrap: true }, '', location.href);
+            } catch (e) {}
+        }
+
+        function resetToAllCategory() {
+            currentCategory = 'အားလုံး';
+            document.getElementById('activeCatBadge').innerText = '📂 အမျိုးအစား အားလုံး (All)';
+            renderDrawer();
+            applyFilters();
+        }
+
+        // စာမျက်နှာ စဖွင့်ချိန်တွင် Back Trap တစ်ဆင့် ခံထားမည်
+        pushBackTrap();
+
+        window.addEventListener('popstate', function() {
+            const logoModal = document.getElementById('logoZoomModal');
+            const confirmModal = document.getElementById('confirmModal');
+            const drawer = document.getElementById('drawer');
+            const aboutBox = document.getElementById('aboutBox');
+            const searchInput = document.getElementById('searchInput');
+
+            if (logoModal && logoModal.classList.contains('show')) {
+                closeLogoZoom();
+                pushBackTrap();
+            } else if (confirmModal && confirmModal.classList.contains('show')) {
+                closeModal();
+                pushBackTrap();
+            } else if (drawer && drawer.classList.contains('open')) {
+                closeDrawer();
+                pushBackTrap();
+            } else if (aboutBox && aboutBox.classList.contains('show')) {
+                toggleAbout();
+                pushBackTrap();
+            } else if (lyricsBox && lyricsBox.classList.contains('show')) {
+                toggleLyrics();
+                pushBackTrap();
+            } else if (searchInput && searchInput.value.trim() !== '') {
+                searchInput.value = '';
+                applyFilters();
+                pushBackTrap();
+            } else if (currentCategory !== 'အားလုံး') {
+                resetToAllCategory();
+                pushBackTrap();
+            }
+            // ပင်မမျက်နှာ ("အားလုံး") ရောက်နေချိန်မှသာ App မှ ထွက်ခွင့်ပေးမည်
+        });		
     </script>
 </body>
 </html>
