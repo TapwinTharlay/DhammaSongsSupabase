@@ -1013,6 +1013,12 @@ B.A(Hons;),M.A(Buddhism)
         renderDrawer();
         if (songs.length > 0) renderSongList();
         fetchSongsFromSupabase();
+        // Offline အချိန်တွင် App ပွင့်စေရန် Service Worker ချိတ်ဆက်ခြင်း
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }		
     </script>
 </body>
 </html>
