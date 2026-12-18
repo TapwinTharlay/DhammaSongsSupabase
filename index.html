@@ -397,6 +397,24 @@ B.A(Hons;),M.A(Buddhism)
 
         async function fetchSongsFromSupabase() {
             try {
+                // ၁။ Admin မှ ထပ်တိုးထားသော Category အသစ်များကို အရင်ဖတ်ယူခြင်း
+                const catRes = await fetch("https://" + PROJECT_REF + ".supabase.co/rest/v1/dhamma_categories?select=name&order=id.asc", {
+                    method: "GET",
+                    headers: {
+                        "apikey": API_KEY,
+                        "Authorization": "Bearer " + API_KEY
+                    }
+                });
+                if (catRes.ok) {
+                    const catData = await catRes.json();
+                    catData.forEach(c => {
+                        if (c.name && !categories.includes(c.name)) {
+                            categories.push(c.name);
+                        }
+                    });
+                }
+
+                // ၂။ သီချင်းစာရင်းများကို ဖတ်ယူခြင်း
                 const response = await fetch(API_BASE + "?select=*&order=id.asc", {
                     method: "GET",
                     headers: {
@@ -415,8 +433,16 @@ B.A(Hons;),M.A(Buddhism)
                         intro: typeof row.intro === 'number' ? row.intro : 20
                     }));
                     localStorage.setItem('dhammaCachedSongsList', JSON.stringify(songs));
+
+                    songs.forEach(s => {
+                        if (s.category && !categories.includes(s.category)) {
+                            categories.push(s.category);
+                        }
+                    });
+                    renderDrawer();
                     applyFilters();
                 } else if (songs.length > 0) {
+                    renderDrawer();
                     applyFilters();
                 }
             } catch (e) {
@@ -996,7 +1022,11 @@ B.A(Hons;),M.A(Buddhism)
         function closeLogoZoom() {
             document.getElementById('logoZoomModal').classList.remove('show');
         }
-
+        songs.forEach(s => {
+            if (s.category && !categories.includes(s.category)) {
+                categories.push(s.category);
+            }
+        });
         renderDrawer();
         if (songs.length > 0) renderSongList();
         fetchSongsFromSupabase();
