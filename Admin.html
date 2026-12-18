@@ -33,22 +33,22 @@
         .btn-gold { background: linear-gradient(135deg, #c59b48, #9e7326); color: #fff; box-shadow: 0 3px 8px rgba(181, 137, 56, 0.3); }
         .btn-gold:active { transform: scale(0.98); }
         .btn-outline { background: var(--bg-cream); color: var(--brown-dark); border: 1px solid var(--border-soft); margin-top: 8px; }
-        .btn-green { background: #1e8e3e; color: #fff; }
 
         .cat-add-row { display: flex; gap: 8px; align-items: stretch; }
         .cat-add-row input { margin-bottom: 0; flex: 1; }
         .cat-add-row button { width: auto; padding: 0 18px; white-space: nowrap; }
 
-        .custom-cat-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-        .cat-tag { background: var(--gold-light); border: 1px solid var(--primary-gold); color: var(--brown-dark); padding: 4px 10px; border-radius: 15px; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 6px; }
-        .cat-tag button { background: none; border: none; color: #d93025; font-weight: bold; cursor: pointer; font-size: 0.85rem; }
+        .cat-manage-list { max-height: 240px; overflow-y: auto; margin-top: 12px; border: 1px solid var(--border-soft); border-radius: 10px; padding: 8px; background: var(--bg-cream); }
+        .cat-manage-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 10px; background: #fff; border: 1px solid var(--border-soft); border-radius: 8px; margin-bottom: 6px; font-size: 0.85rem; }
+        .cat-manage-item:last-child { margin-bottom: 0; }
+        .cat-manage-name { flex: 1; line-height: 1.4; }
 
         .song-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px; border: 1px solid var(--border-soft); border-radius: 12px; margin-bottom: 9px; background: var(--bg-cream); }
         .song-row-info { overflow: hidden; flex: 1; }
         .song-row-info h4 { font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .song-row-info p { font-size: 0.78rem; color: var(--brown-soft); margin-top: 2px; }
         .row-actions { display: flex; gap: 6px; flex-shrink: 0; }
-        .sm-btn { padding: 6px 10px; border-radius: 8px; border: none; font-size: 0.78rem; font-weight: bold; cursor: pointer; }
+        .sm-btn { padding: 6px 10px; border-radius: 8px; border: none; font-size: 0.78rem; font-weight: bold; cursor: pointer; white-space: nowrap; }
         .edit-btn { background: var(--gold-light); color: var(--primary-gold); border: 1px solid var(--primary-gold); }
         .del-btn { background: #fce8e6; color: #d93025; border: 1px solid #f5c6cb; }
 
@@ -76,14 +76,14 @@
     </header>
 
     <div class="container">
-        <!-- Category အသစ် ထပ်တိုးရန် အကွက် -->
+        <!-- Category အသစ် ထပ်တိုးရန် နှင့် နာမည်ပြန်ပြင်ရန် အကွက် -->
         <div class="card">
-            <h2>📂 ခေါင်းစဉ်အမျိုးအစား (Category) အသစ် ထပ်တိုးရန်</h2>
+            <h2>📂 ခေါင်းစဉ်အမျိုးအစား (Category) စီမံရန်</h2>
             <div class="cat-add-row">
                 <input type="text" id="newCategoryInput" placeholder="ခေါင်းစဉ်အမျိုးအစား အသစ်နာမည် ရိုက်ထည့်ပါ..." onkeyup="if(event.key==='Enter') addNewCategory()">
                 <button class="btn btn-gold" onclick="addNewCategory()">➕ ထည့်မည်</button>
             </div>
-            <div class="custom-cat-tags" id="customCatTags"></div>
+            <div class="cat-manage-list" id="catManageList"></div>
         </div>
 
         <!-- သီချင်းအသစ် ထည့်ရန် / ပြင်ရန် Form -->
@@ -129,7 +129,7 @@
         var API_KEY = "sb_publishable_erx5bj6MsBwvmWJasYgwtw_0O2zO13i";
 
         var allSongs = [];
-        var customCategories = [];
+        var dbCategories = [];
 
         function getHeaders(extra) {
             var h = {
@@ -174,11 +174,16 @@
             var val = document.getElementById('pinInput').value;
             if (val === ADMIN_PIN) {
                 document.getElementById('pinOverlay').style.display = 'none';
-                fetchCategories();
-                fetchSongs();
+                loadAllData();
             } else {
                 alert("❌ PIN နံပါတ် မှားယွင်းနေပါသည်");
             }
+        }
+
+        async function loadAllData() {
+            await fetchCategories();
+            await fetchSongs();
+            await syncInitialCategoriesIfNeeded();
         }
 
         async function fetchCategories() {
@@ -188,37 +193,64 @@
                     headers: getHeaders()
                 });
                 if (res.ok) {
-                    customCategories = await res.json();
+                    dbCategories = await res.json();
                 }
             } catch (e) {}
-            renderCategoryDropdown();
-            renderCustomCategoryTags();
+            renderCategoryUI();
         }
 
-        function renderCategoryDropdown() {
+        // ပထမဆုံးအကြိမ် ဖွင့်ချိန်တွင် မူရင်း Category ၂၄ ခုကို Database ထဲ အလိုအလျောက် စာရင်းသွင်းပေးခြင်း (နောက်ပိုင်း နာမည်ပြင်နိုင်ရန်)
+        async function syncInitialCategoriesIfNeeded() {
+            if (dbCategories.length === 0) {
+                var rows = defaultCategories.map(function(name) { return { name: name }; });
+                var res = await fetch(CATS_API, {
+                    method: "POST",
+                    headers: getHeaders({ "Prefer": "return=minimal" }),
+                    body: JSON.stringify(rows)
+                });
+                if (res.ok) {
+                    await fetchCategories();
+                }
+            }
+        }
+
+        function getCombinedCategories() {
+            if (dbCategories.length > 0) {
+                var list = dbCategories.map(function(c) { return { id: c.id, name: c.name }; });
+                allSongs.forEach(function(s) {
+                    if (s.category && !list.some(function(item) { return item.name === s.category; })) {
+                        list.push({ id: null, name: s.category });
+                    }
+                });
+                return list;
+            }
+            return defaultCategories.map(function(name) { return { id: null, name: name }; });
+        }
+
+        function renderCategoryUI() {
             var catSelect = document.getElementById('songCategory');
+            var manageList = document.getElementById('catManageList');
             var currentVal = catSelect.value;
-            var allCats = defaultCategories.slice();
-            customCategories.forEach(function(c) {
-                if (allCats.indexOf(c.name) === -1) allCats.push(c.name);
-            });
+            var allCats = getCombinedCategories();
+
             catSelect.innerHTML = allCats.map(function(c) {
-                return '<option value="' + c + '">' + c + '</option>';
+                return '<option value="' + c.name + '">' + c.name + '</option>';
             }).join('');
-            if (currentVal && allCats.indexOf(currentVal) !== -1) {
+
+            if (currentVal && allCats.some(function(c) { return c.name === currentVal; })) {
                 catSelect.value = currentVal;
             }
-        }
 
-        function renderCustomCategoryTags() {
-            var container = document.getElementById('customCatTags');
-            if (customCategories.length === 0) {
-                container.innerHTML = '';
-                return;
-            }
-            container.innerHTML = customCategories.map(function(c) {
-                return '<span class="cat-tag">📂 ' + c.name +
-                    ' <button onclick="deleteCustomCategory(' + c.id + ', \'' + c.name.replace(/'/g, "\\'") + '\')" title="ဖျက်မည်">✕</button></span>';
+            manageList.innerHTML = allCats.map(function(c, idx) {
+                var safeName = c.name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                var delBtnHtml = c.id ? ('<button class="sm-btn del-btn" onclick="deleteCategory(' + c.id + ', \'' + safeName + '\')">🗑️</button>') : '';
+                return '<div class="cat-manage-item">' +
+                    '<span class="cat-manage-name">' + (idx + 1) + '. ' + c.name + '</span>' +
+                    '<div class="row-actions">' +
+                        '<button class="sm-btn edit-btn" onclick="renameCategory(' + (c.id || 'null') + ', \'' + safeName + '\')">✏️ ပြင်မည်</button>' +
+                        delBtnHtml +
+                    '</div>' +
+                '</div>';
             }).join('');
         }
 
@@ -229,7 +261,8 @@
                 alert("⚠️ ခေါင်းစဉ်အမျိုးအစား နာမည် ရိုက်ထည့်ပါ။");
                 return;
             }
-            if (defaultCategories.indexOf(name) !== -1 || customCategories.some(function(c) { return c.name === name; })) {
+            var existing = getCombinedCategories();
+            if (existing.some(function(c) { return c.name === name; })) {
                 alert("ℹ️ ဤခေါင်းစဉ်အမျိုးအစား ရှိနှင့်ပြီးသား ဖြစ်ပါသည်။");
                 return;
             }
@@ -248,7 +281,53 @@
             }
         }
 
-        async function deleteCustomCategory(id, name) {
+        async function renameCategory(catId, oldName) {
+            var newName = prompt('"' + oldName + '" ကို မည်သည့်နာမည်သို့ ပြောင်းလဲမည်နည်း?', oldName);
+            if (newName === null) return;
+            newName = newName.trim();
+            if (!newName || newName === oldName) return;
+
+            // ၁။ dhamma_categories Table ထဲတွင် နာမည်ပြောင်းခြင်း
+            if (catId) {
+                var res1 = await fetch(CATS_API + "?id=eq." + catId, {
+                    method: "PATCH",
+                    headers: getHeaders({ "Prefer": "return=minimal" }),
+                    body: JSON.stringify({ name: newName })
+                });
+                if (!res1.ok) {
+                    alert("❌ Category ပြင်ဆင်ရာတွင် အမှားရှိပါသည်: " + await res1.text());
+                    return;
+                }
+            } else {
+                await fetch(CATS_API, {
+                    method: "POST",
+                    headers: getHeaders({ "Prefer": "return=minimal" }),
+                    body: JSON.stringify({ name: newName })
+                });
+            }
+
+            // ၂။ ထို Category အောက်ရှိ သီချင်းအားလုံး၏ Category နာမည်ကိုပါ တစ်ပြိုင်နက် ပြောင်းလဲခြင်း
+            var res2 = await fetch(SONGS_API + "?category=eq." + encodeURIComponent(oldName), {
+                method: "PATCH",
+                headers: getHeaders({ "Prefer": "return=minimal" }),
+                body: JSON.stringify({ category: newName })
+            });
+
+            if (!res2.ok) {
+                alert("⚠️ သီချင်းများ၏ Category ပြောင်းရာတွင် အမှားရှိပါသည်: " + await res2.text());
+            } else {
+                alert('✅ "' + oldName + '" မှ "' + newName + '" သို့ အောင်မြင်စွာ ပြောင်းလဲပြီးပါပြီ!');
+                await fetchCategories();
+                await fetchSongs();
+            }
+        }
+
+        async function deleteCategory(id, name) {
+            var songCount = allSongs.filter(function(s) { return s.category === name; }).length;
+            if (songCount > 0) {
+                alert('⚠️ ဤခေါင်းစဉ်အောက်တွင် သီချင်း (' + songCount + ') ပုဒ် ရှိနေသေးသောကြောင့် ဖျက်၍မရပါ။ သီချင်းများကို အခြားခေါင်းစဉ်သို့ အရင်ပြောင်းရွှေ့ပါ။');
+                return;
+            }
             if (!confirm('"' + name + '" ခေါင်းစဉ်အမျိုးအစားကို ဖျက်ပစ်မည်လား?')) return;
             var res = await fetch(CATS_API + "?id=eq." + id, {
                 method: "DELETE",
@@ -266,6 +345,7 @@
                 if (response.ok) {
                     allSongs = await response.json();
                     document.getElementById('totalCount').innerText = allSongs.length;
+                    renderCategoryUI();
                     renderAdminList();
                 }
             } catch (err) {
