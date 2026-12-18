@@ -113,14 +113,16 @@
             <button class="btn btn-outline" id="cancelEditBtn" style="display:none;" onclick="resetForm()">✕ ပြင်ဆင်ခြင်း ရပ်နားမည်</button>
         </div>
 
-        <!-- တင်ပြီးသား သီချင်းစာရင်း -->
+                <!-- တင်ပြီးသား သီချင်းစာရင်း -->
         <div class="card">
             <h2>📜 Database ထဲရှိ သီချင်းစာရင်း (<span id="totalCount">0</span> ပုဒ်)</h2>
+            <select id="adminCategoryFilter" onchange="renderAdminList()">
+                <option value="ALL">📂 ခေါင်းစဉ်အမျိုးအစား အားလုံး (All)</option>
+            </select>
             <input type="text" id="adminSearch" placeholder="🔍 သီချင်းခေါင်းစဉ် ရှာရန်..." onkeyup="renderAdminList()">
             <div id="adminSongList">Loading...</div>
         </div>
     </div>
-
     <script>
         var ADMIN_PIN = "743221"; // မိမိစိတ်ကြိုက် PIN ပြောင်းထားပါ
         var PROJECT_REF = "uflvfuaqetyuncbiqoar";
@@ -252,6 +254,15 @@
                     '</div>' +
                 '</div>';
             }).join('');
+			var filterSelect = document.getElementById('adminCategoryFilter');
+			if (filterSelect) {
+             var prevFilter = filterSelect.value || 'ALL';
+             filterSelect.innerHTML = '<option value="ALL">📂 ခေါင်းစဉ်အမျိုးအစား အားလုံး (All)</option>' +
+                 allCats.map(function(c) {
+                     return '<option value="' + c.name + '">' + c.name + '</option>';
+                 }).join('');
+             filterSelect.value = prevFilter;
+			}
         }
 
         async function addNewCategory() {
@@ -353,33 +364,39 @@
             }
         }
 
-        function renderAdminList() {
-            var kw = document.getElementById('adminSearch').value.toLowerCase();
-            var listEl = document.getElementById('adminSongList');
-            var filtered = allSongs.filter(function(s) {
-                return s.title.toLowerCase().includes(kw) ||
-                    (s.artist && s.artist.toLowerCase().includes(kw)) ||
-                    s.category.toLowerCase().includes(kw);
-            });
+     function renderAdminList() {
+         var kw = document.getElementById('adminSearch').value.toLowerCase();
+         var selectedCat = document.getElementById('adminCategoryFilter') ? document.getElementById('adminCategoryFilter').value : 'ALL';
+         var listEl = document.getElementById('adminSongList');
 
-            if (filtered.length === 0) {
-                listEl.innerHTML = '<p style="text-align:center; color:var(--brown-soft); padding:15px;">သီချင်းစာရင်း မရှိသေးပါ</p>';
-                return;
-            }
+         var filtered = allSongs.filter(function(s) {
+             var matchesCat = (selectedCat === 'ALL') || (s.category === selectedCat);
+             var matchesKw = s.title.toLowerCase().includes(kw) ||
+                 (s.artist && s.artist.toLowerCase().includes(kw)) ||
+                 s.category.toLowerCase().includes(kw);
+             return matchesCat && matchesKw;
+         });
 
-            listEl.innerHTML = filtered.map(function(song) {
-                return '<div class="song-row">' +
-                    '<div class="song-row-info">' +
-                        '<h4>' + song.title + '</h4>' +
-                        '<p>' + (song.artist || 'ဓမ္မတေးသံစဉ်') + ' • [' + song.category + ']</p>' +
-                    '</div>' +
-                    '<div class="row-actions">' +
-                        '<button class="sm-btn edit-btn" onclick="editSong(' + song.id + ')">✏️ ပြင်မည်</button>' +
-                        '<button class="sm-btn del-btn" onclick="deleteSong(' + song.id + ')">🗑️</button>' +
-                    '</div>' +
-                '</div>';
-            }).join('');
-        }
+         document.getElementById('totalCount').innerText = filtered.length + ' / ' + allSongs.length;
+
+         if (filtered.length === 0) {
+             listEl.innerHTML = '<p style="text-align:center; color:var(--brown-soft); padding:15px;">သီချင်းစာရင်း မရှိသေးပါ</p>';
+             return;
+         }
+
+         listEl.innerHTML = filtered.map(function(song) {
+             return '<div class="song-row">' +
+                 '<div class="song-row-info">' +
+                     '<h4>' + song.title + '</h4>' +
+                     '<p>' + (song.artist || 'ဓမ္မတေးသံစဉ်') + ' • [' + song.category + ']</p>' +
+                 '</div>' +
+                 '<div class="row-actions">' +
+                     '<button class="sm-btn edit-btn" onclick="editSong(' + song.id + ')">✏️ ပြင်မည်</button>' +
+                     '<button class="sm-btn del-btn" onclick="deleteSong(' + song.id + ')">🗑️</button>' +
+                 '</div>' +
+             '</div>';
+         }).join('');
+     }
 
         async function saveSong() {
             var editId = document.getElementById('editSongId').value;
