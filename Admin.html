@@ -35,6 +35,14 @@
         .btn-outline { background: var(--bg-cream); color: var(--brown-dark); border: 1px solid var(--border-soft); margin-top: 8px; }
         .btn-green { background: #1e8e3e; color: #fff; }
 
+        .cat-add-row { display: flex; gap: 8px; align-items: stretch; }
+        .cat-add-row input { margin-bottom: 0; flex: 1; }
+        .cat-add-row button { width: auto; padding: 0 18px; white-space: nowrap; }
+
+        .custom-cat-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+        .cat-tag { background: var(--gold-light); border: 1px solid var(--primary-gold); color: var(--brown-dark); padding: 4px 10px; border-radius: 15px; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 6px; }
+        .cat-tag button { background: none; border: none; color: #d93025; font-weight: bold; cursor: pointer; font-size: 0.85rem; }
+
         .song-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px; border: 1px solid var(--border-soft); border-radius: 12px; margin-bottom: 9px; background: var(--bg-cream); }
         .song-row-info { overflow: hidden; flex: 1; }
         .song-row-info h4 { font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -64,10 +72,21 @@
 
     <header>
         <h1>🪷 ဓမ္မတေးသီချင်းများ (Admin Panel)</h1>
-        <p>သီချင်းအသစ်များ ထည့်သွင်း၊ ပြင်ဆင်၊ စီမံခန့်ခွဲရန်</p>
+        <p>ခေါင်းစဉ်အမျိုးအစားနှင့် သီချင်းအသစ်များ စီမံခန့်ခွဲရန်</p>
     </header>
 
     <div class="container">
+        <!-- Category အသစ် ထပ်တိုးရန် အကွက် -->
+        <div class="card">
+            <h2>📂 ခေါင်းစဉ်အမျိုးအစား (Category) အသစ် ထပ်တိုးရန်</h2>
+            <div class="cat-add-row">
+                <input type="text" id="newCategoryInput" placeholder="ခေါင်းစဉ်အမျိုးအစား အသစ်နာမည် ရိုက်ထည့်ပါ..." onkeyup="if(event.key==='Enter') addNewCategory()">
+                <button class="btn btn-gold" onclick="addNewCategory()">➕ ထည့်မည်</button>
+            </div>
+            <div class="custom-cat-tags" id="customCatTags"></div>
+        </div>
+
+        <!-- သီချင်းအသစ် ထည့်ရန် / ပြင်ရန် Form -->
         <div class="card">
             <h2 id="formHeading">➕ ဓမ္မတေးသီချင်း အသစ်ထည့်ရန်</h2>
             <input type="hidden" id="editSongId">
@@ -94,16 +113,7 @@
             <button class="btn btn-outline" id="cancelEditBtn" style="display:none;" onclick="resetForm()">✕ ပြင်ဆင်ခြင်း ရပ်နားမည်</button>
         </div>
 
-        <div class="card">
-            <h2>📦 မူရင်းဖိုင်ထဲမှ သီချင်းဟောင်းများ တစ်ခါတည်း ထည့်သွင်းရန်</h2>
-            <p style="font-size:0.83rem; color:var(--brown-soft); margin-bottom:10px; line-height:1.5;">
-                မူရင်း <b>index_7_HB15.html</b> ဖိုင်ကို ရွေးပေးလိုက်ရုံဖြင့် အထဲတွင် ထည့်ထားပြီးသား သီချင်းဟောင်းများ အားလုံးကို Supabase Database ထဲသို့ အလိုအလျောက် တစ်ခါတည်း ထည့်သွင်းပေးပါမည်။ (တစ်ကြိမ်သာ လုပ်ဆောင်ရန် လိုပါသည်)။
-            </p>
-            <input type="file" id="importHtmlFile" accept=".html,.htm" style="padding:8px;">
-            <button class="btn btn-green" onclick="importFromOldHtml()">🚀 သီချင်းဟောင်းများ အကုန်သွင်းမည်</button>
-            <p id="importStatus" style="font-size:0.85rem; margin-top:8px; font-weight:bold; color:var(--primary-gold);"></p>
-        </div>
-
+        <!-- တင်ပြီးသား သီချင်းစာရင်း -->
         <div class="card">
             <h2>📜 Database ထဲရှိ သီချင်းစာရင်း (<span id="totalCount">0</span> ပုဒ်)</h2>
             <input type="text" id="adminSearch" placeholder="🔍 သီချင်းခေါင်းစဉ် ရှာရန်..." onkeyup="renderAdminList()">
@@ -112,11 +122,14 @@
     </div>
 
     <script>
-        var ADMIN_PIN = "743221";
+        var ADMIN_PIN = "743221"; // မိမိစိတ်ကြိုက် PIN ပြောင်းထားပါ
         var PROJECT_REF = "uflvfuaqetyuncbiqoar";
-        var API_BASE = "https://" + PROJECT_REF + ".supabase.co/rest/v1/dhamma_songs";
+        var SONGS_API = "https://" + PROJECT_REF + ".supabase.co/rest/v1/dhamma_songs";
+        var CATS_API = "https://" + PROJECT_REF + ".supabase.co/rest/v1/dhamma_categories";
         var API_KEY = "sb_publishable_erx5bj6MsBwvmWJasYgwtw_0O2zO13i";
+
         var allSongs = [];
+        var customCategories = [];
 
         function getHeaders(extra) {
             var h = {
@@ -130,7 +143,7 @@
             return h;
         }
 
-        var categories = [
+        var defaultCategories = [
             "ဗုဒ္ဓမေတ္တာပန်း",
             "ကြည်နူးဖွယ် နံနက်ခင်းအဖွင့်",
             "ငါးမျိုး သမ္ဗုဒ္ဓေ",
@@ -161,34 +174,100 @@
             var val = document.getElementById('pinInput').value;
             if (val === ADMIN_PIN) {
                 document.getElementById('pinOverlay').style.display = 'none';
-                initAdmin();
+                fetchCategories();
+                fetchSongs();
             } else {
                 alert("❌ PIN နံပါတ် မှားယွင်းနေပါသည်");
             }
         }
 
-        function initAdmin() {
+        async function fetchCategories() {
+            try {
+                var res = await fetch(CATS_API + "?select=*&order=id.asc", {
+                    method: "GET",
+                    headers: getHeaders()
+                });
+                if (res.ok) {
+                    customCategories = await res.json();
+                }
+            } catch (e) {}
+            renderCategoryDropdown();
+            renderCustomCategoryTags();
+        }
+
+        function renderCategoryDropdown() {
             var catSelect = document.getElementById('songCategory');
-            catSelect.innerHTML = categories.map(function(c) {
+            var currentVal = catSelect.value;
+            var allCats = defaultCategories.slice();
+            customCategories.forEach(function(c) {
+                if (allCats.indexOf(c.name) === -1) allCats.push(c.name);
+            });
+            catSelect.innerHTML = allCats.map(function(c) {
                 return '<option value="' + c + '">' + c + '</option>';
             }).join('');
-            fetchSongs();
+            if (currentVal && allCats.indexOf(currentVal) !== -1) {
+                catSelect.value = currentVal;
+            }
+        }
+
+        function renderCustomCategoryTags() {
+            var container = document.getElementById('customCatTags');
+            if (customCategories.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+            container.innerHTML = customCategories.map(function(c) {
+                return '<span class="cat-tag">📂 ' + c.name +
+                    ' <button onclick="deleteCustomCategory(' + c.id + ', \'' + c.name.replace(/'/g, "\\'") + '\')" title="ဖျက်မည်">✕</button></span>';
+            }).join('');
+        }
+
+        async function addNewCategory() {
+            var input = document.getElementById('newCategoryInput');
+            var name = input.value.trim();
+            if (!name) {
+                alert("⚠️ ခေါင်းစဉ်အမျိုးအစား နာမည် ရိုက်ထည့်ပါ။");
+                return;
+            }
+            if (defaultCategories.indexOf(name) !== -1 || customCategories.some(function(c) { return c.name === name; })) {
+                alert("ℹ️ ဤခေါင်းစဉ်အမျိုးအစား ရှိနှင့်ပြီးသား ဖြစ်ပါသည်။");
+                return;
+            }
+            var res = await fetch(CATS_API, {
+                method: "POST",
+                headers: getHeaders({ "Prefer": "return=minimal" }),
+                body: JSON.stringify({ name: name })
+            });
+            if (!res.ok) {
+                alert("❌ Error: " + await res.text());
+            } else {
+                input.value = '';
+                await fetchCategories();
+                document.getElementById('songCategory').value = name;
+                alert('✅ "' + name + '" ခေါင်းစဉ်အသစ် ထည့်သွင်းပြီးပါပြီ!');
+            }
+        }
+
+        async function deleteCustomCategory(id, name) {
+            if (!confirm('"' + name + '" ခေါင်းစဉ်အမျိုးအစားကို ဖျက်ပစ်မည်လား?')) return;
+            var res = await fetch(CATS_API + "?id=eq." + id, {
+                method: "DELETE",
+                headers: getHeaders()
+            });
+            if (res.ok) fetchCategories();
         }
 
         async function fetchSongs() {
             try {
-                var response = await fetch(API_BASE + "?select=*&order=id.asc", {
+                var response = await fetch(SONGS_API + "?select=*&order=id.asc", {
                     method: "GET",
                     headers: getHeaders()
                 });
-                if (!response.ok) {
-                    var errText = await response.text();
-                    alert("Database ချိတ်ဆက်မှု အမှား: " + errText);
-                    return;
+                if (response.ok) {
+                    allSongs = await response.json();
+                    document.getElementById('totalCount').innerText = allSongs.length;
+                    renderAdminList();
                 }
-                allSongs = await response.json();
-                document.getElementById('totalCount').innerText = allSongs.length;
-                renderAdminList();
             } catch (err) {
                 alert("အင်တာနက် ချိတ်ဆက်မှု အခက်အခဲရှိနေပါသည်: " + err.message);
             }
@@ -241,30 +320,24 @@
             btn.innerText = "⏳ သိမ်းဆည်းနေပါသည်...";
 
             var payload = { title: title, artist: artist, category: category, url: url, lyrics: lyrics, intro: intro };
-            var targetUrl = editId ? (API_BASE + "?id=eq." + editId) : API_BASE;
+            var targetUrl = editId ? (SONGS_API + "?id=eq." + editId) : SONGS_API;
             var method = editId ? "PATCH" : "POST";
 
-            try {
-                var response = await fetch(targetUrl, {
-                    method: method,
-                    headers: getHeaders({ "Prefer": "return=minimal" }),
-                    body: JSON.stringify(payload)
-                });
-                btn.disabled = false;
-                btn.innerText = "💾 Database ထဲ သိမ်းဆည်းမည်";
+            var response = await fetch(targetUrl, {
+                method: method,
+                headers: getHeaders({ "Prefer": "return=minimal" }),
+                body: JSON.stringify(payload)
+            });
 
-                if (!response.ok) {
-                    var errText = await response.text();
-                    alert("❌ Error: " + errText);
-                } else {
-                    alert(editId ? "✅ ပြင်ဆင်သိမ်းဆည်းပြီးပါပြီ!" : "✅ သီချင်းအသစ် ထည့်သွင်းပြီးပါပြီ!");
-                    resetForm();
-                    fetchSongs();
-                }
-            } catch (err) {
-                btn.disabled = false;
-                btn.innerText = "💾 Database ထဲ သိမ်းဆည်းမည်";
-                alert("❌ Error: " + err.message);
+            btn.disabled = false;
+            btn.innerText = "💾 Database ထဲ သိမ်းဆည်းမည်";
+
+            if (!response.ok) {
+                alert("❌ Error: " + await response.text());
+            } else {
+                alert(editId ? "✅ ပြင်ဆင်သိမ်းဆည်းပြီးပါပြီ!" : "✅ သီချင်းအသစ် ထည့်သွင်းပြီးပါပြီ!");
+                resetForm();
+                fetchSongs();
             }
         }
 
@@ -300,81 +373,12 @@
             var song = allSongs.find(function(s) { return s.id === id; });
             var title = song ? song.title : '';
             if (!confirm('"' + title + '" ကို Database ထဲမှ ဖျက်ပစ်မည်မှာ သေချာပါသလား?')) return;
-            var response = await fetch(API_BASE + "?id=eq." + id, {
+            var response = await fetch(SONGS_API + "?id=eq." + id, {
                 method: "DELETE",
                 headers: getHeaders()
             });
             if (!response.ok) alert("Error: " + await response.text());
             else fetchSongs();
-        }
-
-        async function importFromOldHtml() {
-            var fileInput = document.getElementById('importHtmlFile');
-            var statusEl = document.getElementById('importStatus');
-            if (!fileInput.files.length) {
-                alert("⚠️ မူရင်း index_7_HB15.html ဖိုင်ကို အရင်ရွေးချယ်ပေးပါ။");
-                return;
-            }
-            var file = fileInput.files[0];
-            var text = await file.text();
-            var match = text.match(/const\s+songs\s*=\s*(\[[\s\S]*?\]);/);
-            if (!match) {
-                alert("❌ ရွေးထားသော ဖိုင်ထဲတွင် const songs = [...] စာရင်းကို ရှာမတွေ့ပါ။");
-                return;
-            }
-
-            try {
-                var extractedSongs = (new Function("return " + match[1]))();
-                if (!Array.isArray(extractedSongs) || extractedSongs.length === 0) {
-                    alert("❌ သီချင်းစာရင်း ဗလာဖြစ်နေပါသည်။");
-                    return;
-                }
-
-                statusEl.innerText = "⏳ သီချင်းစုစုပေါင်း " + extractedSongs.length + " ပုဒ် တွေ့ရှိပါသည်။ Supabase ထဲ ထည့်သွင်းနေပါသည်...";
-
-                var existingUrls = {};
-                allSongs.forEach(function(s) { existingUrls[s.url] = true; });
-
-                var newRows = extractedSongs
-                    .filter(function(s) { return !existingUrls[s.url]; })
-                    .map(function(s) {
-                        return {
-                            title: s.title || 'အမည်မသိ',
-                            artist: s.artist || 'ဓမ္မတေးသံစဉ်',
-                            category: s.category || 'ဗုဒ္ဓမေတ္တာပန်း',
-                            url: s.url,
-                            lyrics: s.lyrics || '',
-                            intro: typeof s.intro === 'number' ? s.intro : 20
-                        };
-                    });
-
-                if (newRows.length === 0) {
-                    statusEl.innerText = "✅ သီချင်းအားလုံး Database ထဲတွင် ရှိနှင့်ပြီးသား ဖြစ်နေပါသည်။";
-                    return;
-                }
-
-                // ဖိုင်ဆိုဒ်အရမ်းမကြီးစေရန် အပုဒ် ၅၀ စီ ခွဲ၍ သွင်းခြင်း
-                var batchSize = 50;
-                for (var i = 0; i < newRows.length; i += batchSize) {
-                    var chunk = newRows.slice(i, i + batchSize);
-                    statusEl.innerText = "⏳ သွင်းနေပါသည်... (" + Math.min(i + batchSize, newRows.length) + " / " + newRows.length + " ပုဒ်)";
-                    var response = await fetch(API_BASE, {
-                        method: "POST",
-                        headers: getHeaders({ "Prefer": "return=minimal" }),
-                        body: JSON.stringify(chunk)
-                    });
-                    if (!response.ok) {
-                        var errText = await response.text();
-                        statusEl.innerText = "❌ Error: " + errText;
-                        return;
-                    }
-                }
-
-                statusEl.innerText = "🎉 အောင်မြင်ပါသည်! သီချင်းအသစ် " + newRows.length + " ပုဒ်လုံးကို Database ထဲ ထည့်သွင်းပြီးပါပြီ။";
-                fetchSongs();
-            } catch (err) {
-                alert("❌ ဖိုင်ဖတ်ရှုရာတွင် အမှားအယွင်းရှိပါသည်: " + err.message);
-            }
         }
     </script>
 </body>
